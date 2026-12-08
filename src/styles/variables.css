@@ -1,0 +1,34 @@
+:root {
+  /* Strict Vytalis Media Brand Palette */
+  --y: #F2EA1A;
+  --k: #050504;
+  --iv: #EAEADC;
+  --ch: #393A31;
+  --or: #E75F2A;
+  --w: #FFFFFF;
+
+  /* Derived Surface & Ink Tokens (strictly from core palette) */
+  --surface-dark-elevated: #13130f;
+  --surface-dark-card: #161612;
+  --surface-light-muted: #f1f1e6;
+  --ink-muted-dark: #b9b9ac;
+  --ink-muted-light: #99998d;
+  --border-dark: rgba(255, 255, 255, 0.14);
+  --border-dark-strong: rgba(255, 255, 255, 0.25);
+  --border-light: rgba(5, 5, 4, 0.14);
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Outfit', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+
+  /* Layout & Spacing */
+  --pad: clamp(20px, 5vw, 64px);
+  --radius-card: 28px;
+  --radius-stack: 32px;
+  --radius-section: clamp(28px, 5vw, 64px);
+
+  /* Motion */
+  --ease-cinematic: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-curtain: cubic-bezier(0.77, 0, 0.18, 1);
+}
