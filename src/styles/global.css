@@ -371,6 +371,7 @@ input {
   transition: clip-path 0.7s var(--ease-curtain), visibility 0.7s;
   visibility: hidden;
   pointer-events: none;
+  overflow-y: auto;
 }
 
 .mobile-menu.open {
@@ -380,7 +381,7 @@ input {
 }
 
 .mobile-menu a {
-  font: 800 clamp(40px, 11vw, 84px) var(--font-display);
+  font: 800 clamp(34px, min(11vw, 8.5vh), 84px) var(--font-display);
   letter-spacing: -0.04em;
   text-decoration: none;
   line-height: 1.06;
@@ -477,40 +478,20 @@ input {
   position: relative;
   z-index: 2;
   padding-bottom: clamp(24px, 4vw, 48px);
-  padding-top: 120px;
-}
-
-.hero-badge {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 99px;
-  padding: 8px 16px;
-  font-size: 13px;
-  color: #ddddcf;
-  background: rgba(5, 5, 4, 0.45);
-  backdrop-filter: blur(8px);
-}
-
-.hero-badge-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--y);
-  animation: badgePulse 1.6s infinite;
-}
-
-@keyframes badgePulse {
-  50% {
-    box-shadow: 0 0 0 7px rgba(242, 234, 26, 0.2);
-  }
+  padding-top: clamp(112px, 16vh, 150px);
 }
 
 .hero h1 {
-  font-size: clamp(44px, min(10.2vw, 16vh), 156px);
-  max-width: 1250px;
-  margin: 18px 0 28px;
+  font-size: clamp(52px, min(7.4vw, 13.2vh), 136px);
+  line-height: 0.96;
+  margin: 0 0 clamp(22px, 2.6vw, 34px);
+}
+
+/* One visual line per entry in HEADLINE_LINES (desktop/tablet). */
+.hero h1 .hero-line {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
 }
 
 .hero h1 .word-wrap {
@@ -534,9 +515,17 @@ input {
 }
 
 .hero-row p {
-  max-width: 450px;
+  max-width: 31em;
   font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.55;
   color: #cfcfc2;
+}
+
+/* Keep each service name on one line so the list scans cleanly. */
+.hero-service {
+  white-space: nowrap;
+  color: var(--iv);
+  font-weight: 400;
 }
 
 .hero-cta-group {
@@ -617,6 +606,7 @@ input {
   font: 500 clamp(28px, 4.6vw, 68px) / 1.12 var(--font-display);
   letter-spacing: -0.035em;
   max-width: 1200px;
+  text-wrap: pretty;
 }
 
 .manifesto-word {

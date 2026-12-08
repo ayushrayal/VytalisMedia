@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useGsap } from '../animations/useGsap';
 
 const MANIFESTO_COPY =
-  'Most agencies sell you reach. *We fix what stops revenue* — the ads, the creative, the pages, the edits, the creators and the shoots — under one roof.';
+  'Most agencies chase impressions. *We fix what drives revenue* — from paid media and performance creatives to CRO, UGC and production. All under one roof.';
 
 /**
  * Agency belief section with word-by-word GSAP ScrollTrigger reveal.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import logoImg from '../../assets/images/logo.png';
-import { NAV_LINKS } from '../../data/navigation';
+import { NAV_LINKS, NAV_SECTION_IDS } from '../../data/navigation';
 import Button from './Button';
 import MobileMenu from './MobileMenu';
 
@@ -22,8 +22,7 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const sectionIds = ['fix', 'roi', 'work', 'process', 'book', 'faq'];
-    const elements = sectionIds
+    const elements = NAV_SECTION_IDS
       .map((id) => document.getElementById(id))
       .filter(Boolean);
 
