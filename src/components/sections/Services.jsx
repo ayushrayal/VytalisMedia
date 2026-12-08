@@ -1,6 +1,12 @@
 import { SERVICE_CHIPS, SERVICES } from '../../data/services';
 import SectionHeading from '../common/SectionHeading';
 
+// Copies of the tag list rendered in the marquee track. The track animates by
+// -50% (half the copies), so each half must be at least one viewport wide for
+// a seamless loop on very wide screens. Only the first copy is exposed to
+// assistive tech; the rest are aria-hidden duplicates.
+const CHIP_COPIES = 4;
+
 function ServiceVisual({ type }) {
   if (type === 'rings') {
     return (
@@ -42,16 +48,16 @@ function ServiceVisual({ type }) {
 }
 
 /**
- * Sticky stacked service cards ("Six fixes. One studio.") + supporting capability chips.
- * Preserves the Ongoing CRO card layout and visual design intact.
+ * Sticky stacked service cards ("Six capabilities. One Growth Engine.") + supporting
+ * capability chips.
  */
 export default function Services() {
   return (
     <section className="section pad services-section" id="fix">
       <SectionHeading
-        eyebrow="What we fix"
-        title="Six fixes."
-        emphasis="One studio."
+        eyebrow="Services"
+        title="Six capabilities."
+        emphasis="One Growth Engine."
       />
 
       <div className="stack-list">
@@ -75,10 +81,21 @@ export default function Services() {
         ))}
       </div>
 
-      <div className="service-chips rv" aria-label="Additional studio capabilities">
-        {SERVICE_CHIPS.map((chip) => (
-          <span key={chip}>{chip}</span>
-        ))}
+      <div className="service-marquee rv">
+        <div className="service-marquee-track">
+          {Array.from({ length: CHIP_COPIES }, (_, copy) => (
+            <ul
+              key={copy}
+              className="service-chips"
+              aria-label={copy === 0 ? 'Additional studio capabilities' : undefined}
+              aria-hidden={copy === 0 ? undefined : 'true'}
+            >
+              {SERVICE_CHIPS.map((chip) => (
+                <li key={chip}>{chip}</li>
+              ))}
+            </ul>
+          ))}
+        </div>
       </div>
     </section>
   );

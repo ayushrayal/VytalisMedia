@@ -162,6 +162,20 @@
   .footer-grid {
     grid-template-columns: 1fr;
   }
+
+  .service-marquee {
+    --chip-gap: 8px;
+    margin-top: 32px;
+  }
+
+  .service-marquee-track {
+    animation-duration: 48s;
+  }
+
+  .service-chips li {
+    padding: 9px 15px;
+    font-size: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,6 +192,21 @@
 
   .manifesto-word {
     opacity: 1;
+  }
+
+  /* Static, swipeable single row instead of the moving marquee. */
+  .service-marquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: var(--pad);
+  }
+
+  .service-marquee::-webkit-scrollbar {
+    display: none;
+  }
+
+  .service-chips[aria-hidden='true'] {
+    display: none;
   }
 
   .preloader {

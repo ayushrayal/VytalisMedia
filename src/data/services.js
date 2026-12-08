@@ -1,56 +1,58 @@
+// Card order, colour variant (s1–s6) and visual motif are fixed per slot so the
+// stacked layout keeps its look; only the content changes.
 export const SERVICES = [
   {
-    id: 'meta-ads',
+    id: 'meta-ads-strategy',
     code: 'FIX 01',
     num: '01',
     title: 'Meta Ads Strategy',
     description:
-      'Campaign structure built to learn fast and scale on proof, not guesses.',
+      'Campaigns built to test smarter, optimise faster and scale profitably.',
     metricPill: '→ ROAS · CAC',
     variantClass: 's1',
     visualType: 'rings',
   },
   {
-    id: 'performance-creative',
+    id: 'landing-pages-cro',
     code: 'FIX 02',
     num: '02',
-    title: 'Performance Creative',
+    title: 'Landing Pages & CRO',
     description:
-      'A creative system that finds winners before the last one fatigues.',
-    metricPill: '→ Hook rate · CTR',
+      'We optimize every page element to turn paid traffic into revenue.',
+    metricPill: '→ CVR · AOV',
     variantClass: 's2',
     visualType: 'rotator',
   },
   {
-    id: 'ongoing-cro',
+    id: 'creative-intelligence',
     code: 'FIX 03',
     num: '03',
-    title: 'Ongoing CRO',
+    title: 'Creative Intelligence',
     description:
-      'Product pages improved continuously so paid traffic actually buys.',
-    metricPill: '→ CVR · AOV',
+      'A creative system that finds winners before the last one fatigues.',
+    metricPill: '→ Hook rate · CTR',
     variantClass: 's3',
     visualType: 'bars',
   },
   {
-    id: 'meta-editing',
+    id: 'meta-optimised-editing',
     code: 'FIX 04',
     num: '04',
-    title: 'Editing to Meta Standards',
+    title: 'Meta-Optimised Editing',
     description:
-      'Graphic and video edits cut to the formats and pacing Meta rewards.',
+      'Scroll-stopping static and video creatives built to capture attention and drive conversions.',
     metricPill: '→ Thumb-stop · Watch time',
     variantClass: 's4',
     visualType: 'play',
   },
   {
-    id: 'creator-matching',
+    id: 'strategy-analysis',
     code: 'FIX 05',
     num: '05',
-    title: 'Creator Matching',
+    title: 'Strategy & Analysis',
     description:
-      'The right faces for each brand persona, not whoever is available.',
-    metricPill: '→ Trust · Conversion',
+      'Strategic insights and performance analysis that turn data into smarter growth decisions.',
+    metricPill: '→ Data · Decisions',
     variantClass: 's5',
     visualType: 'rings',
   },
@@ -60,7 +62,7 @@ export const SERVICES = [
     num: '06',
     title: 'In-House Shoots',
     description:
-      'Full control over UGC performance, from brief to final cut.',
+      'End-to-end UGC production, from scripting to shooting and editing, built to capture attention and drive conversions.',
     metricPill: '→ Speed · Control',
     variantClass: 's6',
     visualType: 'play',
@@ -69,12 +71,12 @@ export const SERVICES = [
 
 export const SERVICE_CHIPS = [
   'Performance Marketing',
-  'Graphic Design',
-  'Web Design',
-  'Web Development',
+  'Growth Consultant',
   'SaaS Development',
-  'Business Consulting',
+  'Creative Strategy',
+  'CRO',
+  'Web Development',
+  'Graphic Design',
   'Video Editing',
-  'Video Production',
-  'Lead Generation',
+  'UGC Production',
 ];
