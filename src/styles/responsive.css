@@ -49,6 +49,125 @@
     grid-template-columns: 1fr;
   }
 
+
+  /* Results calculator: one screen on phones — results above the sliders so a
+     thumb on a slider never covers the numbers it changes. */
+  .roi-console {
+    --roi-pad: 18px;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'results'
+      'inputs'
+      'actions';
+    margin-top: 24px;
+  }
+
+  .roi-results {
+    padding-bottom: 16px;
+  }
+
+  .roi-label {
+    letter-spacing: 0.12em;
+  }
+
+  .roi-primary {
+    margin-top: 6px;
+    font-size: clamp(40px, 11.5vw, 64px);
+  }
+
+  .roi-disclaimer {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .roi-compare {
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .roi-compare-head {
+    margin-bottom: 5px;
+    font-size: 13px;
+  }
+
+  .roi-compare-head b {
+    font-size: 17px;
+  }
+
+  .roi-compare-track {
+    gap: 2px;
+    height: 10px;
+  }
+
+  .roi-metrics {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    margin-top: 14px;
+  }
+
+  .roi-metrics dt {
+    white-space: nowrap;
+  }
+
+  .roi-metrics > div {
+    padding: 10px 0 0;
+  }
+
+  .roi-metrics > div + div {
+    padding-left: 14px;
+  }
+
+  .roi-metrics dt {
+    font-size: 12px;
+  }
+
+  .roi-metrics dd {
+    margin-top: 2px;
+    font-size: 19px;
+  }
+
+  .roi-inputs {
+    gap: 14px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    border-right: 0;
+    border-top: 1px solid var(--roi-line);
+  }
+
+  .roi-inputs-label {
+    display: none;
+  }
+
+  .roi-field-head {
+    margin-bottom: 6px;
+  }
+
+  .roi-field-head label {
+    font-size: 14px;
+  }
+
+  .roi-field-value {
+    font-size: 19px;
+  }
+
+  .roi-range {
+    --thumb: 28px;
+    --ring: 6px;
+  }
+
+  .roi-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 0;
+    padding: 14px var(--roi-pad) var(--roi-pad);
+  }
+
+  .roi-actions .btn {
+    flex: 1 1 auto;
+    padding: 13px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
   .stack-card {
     grid-template-columns: 1fr;
     min-height: 430px;
@@ -166,6 +285,26 @@
   .service-marquee {
     --chip-gap: 8px;
     margin-top: 32px;
+  }
+
+  .case-detail {
+    padding-left: 0;
+  }
+
+  .case-stats > div {
+    padding-right: 12px;
+  }
+
+  .case-stats > div + div {
+    padding-left: 12px;
+  }
+
+  .case-stats dd {
+    font-size: clamp(22px, 7vw, 30px);
+  }
+
+  .case-stats dt {
+    font-size: 12px;
   }
 
   .service-marquee-track {

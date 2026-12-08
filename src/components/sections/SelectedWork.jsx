@@ -4,9 +4,35 @@ import { CLIENTS } from '../../data/clients';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import SectionHeading from '../common/SectionHeading';
 
+// Never enlarge supplied artwork beyond this multiple of its native size, so
+// low-resolution logos are not blown up into a blur.
+const MAX_LOGO_SCALE = 2;
+
+/** Supplied logo, contained inside a white plate without stretching or cropping. */
+function LogoPlate({ client, className = '' }) {
+  return (
+    <span className={`case-logo-plate ${className}`.trim()}>
+      <img
+        src={client.logo.src}
+        width={client.logo.width}
+        height={client.logo.height}
+        alt=""
+        decoding="async"
+        draggable="false"
+        style={{
+          maxWidth: `${client.logo.width * MAX_LOGO_SCALE}px`,
+          maxHeight: `${client.logo.height * MAX_LOGO_SCALE}px`,
+        }}
+      />
+    </span>
+  );
+}
+
 /**
- * Editorial client showcase featuring The Pain Company, Thread & Button, JSB Wellness, and Oodle.
- * Displays grounded brand context and clean placeholders where campaign metrics/assets are pending.
+ * Selected work: full-width brand rows. Hovering a row previews the brand's logo in
+ * the floating card that follows the pointer; clicking a row expands the brand's
+ * details inline beneath it (one at a time). Touch screens show the logo inside the
+ * expanded row instead of the floating card.
  */
 export default function SelectedWork() {
   const [openId, setOpenId] = useState(null);
@@ -91,10 +117,23 @@ export default function SelectedWork() {
 
                 {isOpen ? (
                   <div id={detailId} className="case-detail">
-                    <p>{client.summary}</p>
-                    <span className="case-placeholder-tag">
-                      {client.assetStatus}
-                    </span>
+                    <div className="case-detail-logo" aria-hidden="true">
+                      <LogoPlate client={client} />
+                    </div>
+                    {client.description.map((paragraph) => (
+                      <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                    ))}
+                    {client.closing ? <p className="case-closing">{client.closing}</p> : null}
+                    {client.stats ? (
+                      <dl className="case-stats">
+                        {client.stats.map((stat) => (
+                          <div key={stat.label}>
+                            <dt>{stat.label}</dt>
+                            <dd>{stat.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : null}
                   </div>
                 ) : null}
               </article>
@@ -108,13 +147,14 @@ export default function SelectedWork() {
         className={`case-preview-float${hoveredClient ? ' visible' : ''}`}
         aria-hidden="true"
       >
-        <small>{hoveredClient?.previewLabel || 'Brand showcase'}</small>
-        <strong>{hoveredClient?.name || ''}</strong>
-        <span>
-          {hoveredClient?.websiteLabel
-            ? `${hoveredClient.websiteLabel} · Click to view brief`
-            : 'Click row to view brief'}
-        </span>
+        {/* All logos stay mounted so switching rows never waits on an image load. */}
+        {CLIENTS.map((client) => (
+          <LogoPlate
+            key={client.id}
+            client={client}
+            className={hoveredClient?.id === client.id ? 'is-active' : ''}
+          />
+        ))}
       </div>
     </>
   );

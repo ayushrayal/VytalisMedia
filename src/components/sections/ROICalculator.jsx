@@ -1,151 +1,191 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
+import {
+  ROI_INPUTS,
+  calculateRoi,
+  formatINR,
+  formatINRFull,
+  formatRoas,
+} from '../../utils/roiCalculator';
 import Button from '../common/Button';
 import SectionHeading from '../common/SectionHeading';
 
-function formatINR(value) {
-  const rounded = Math.round(value);
-  if (rounded >= 1e7) {
-    return `₹${(rounded / 1e7).toFixed(2)} Cr`;
-  }
-  if (rounded >= 1e5) {
-    return `₹${(rounded / 1e5).toFixed(1)} L`;
-  }
-  return `₹${rounded.toLocaleString('en-IN')}`;
-}
-
-const BAR_COUNT = 14;
-
 /**
- * Interactive ROI Calculator with live Indian currency outputs and smooth number transitions.
+ * Tweened number display. Owns its own animation state so per-frame updates
+ * re-render only this text node, not the whole calculator.
  */
-export default function ROICalculator() {
-  const [spend, setSpend] = useState(500000);
-  const [currentRoas, setCurrentRoas] = useState(2.0);
-  const [improvementPct, setImprovementPct] = useState(20);
+const AnimatedValue = memo(function AnimatedValue({ value, format }) {
+  const animated = useAnimatedNumber(value);
+  return format(animated);
+});
 
-  const metrics = useMemo(() => {
-    const currentRevenue = spend * currentRoas;
-    const projectedRoas = currentRoas * (1 + improvementPct / 100);
-    const projectedRevenue = spend * projectedRoas;
-    const extraMonthly = projectedRevenue - currentRevenue;
-    const extraAnnual = extraMonthly * 12;
-
-    return {
-      currentRevenue,
-      projectedRoas,
-      projectedRevenue,
-      extraMonthly,
-      extraAnnual,
-    };
-  }, [spend, currentRoas, improvementPct]);
-
-  const animExtraMonthly = useAnimatedNumber(metrics.extraMonthly);
-  const animCurrentRev = useAnimatedNumber(metrics.currentRevenue);
-  const animProjectedRev = useAnimatedNumber(metrics.projectedRevenue);
-  const animExtraAnnual = useAnimatedNumber(metrics.extraAnnual);
-
-  const barHeights = useMemo(() => {
-    const ratio = Math.min(1, 0.4 + improvementPct / 100);
-    return Array.from({ length: BAR_COUNT }, (_, idx) =>
-      Math.round(25 + (idx / (BAR_COUNT - 1)) * 75 * ratio)
-    );
-  }, [improvementPct]);
+/** Labelled range input with a prominent live value and a filled active track. */
+const RangeField = memo(function RangeField({
+  id,
+  label,
+  value,
+  displayValue,
+  config,
+  onChange,
+}) {
+  const fill = ((value - config.min) / (config.max - config.min)) * 100;
 
   return (
-    <section className="section light-section pad" id="roi">
+    <div className="roi-field">
+      <div className="roi-field-head">
+        <label htmlFor={id}>{label}</label>
+        <output htmlFor={id} className="roi-field-value">
+          {displayValue}
+        </output>
+      </div>
+      <input
+        id={id}
+        className="roi-range"
+        type="range"
+        min={config.min}
+        max={config.max}
+        step={config.step}
+        value={value}
+        aria-valuetext={displayValue}
+        style={{ '--fill': `${fill}%` }}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+    </div>
+  );
+});
+
+/**
+ * Current vs projected monthly revenue on one shared scale. The projected bar is
+ * split into the current base and the uplift, so the gap is the additional revenue.
+ */
+function RevenueComparison({ current, projected }) {
+  const currentShare = projected > 0 ? (current / projected) * 100 : 100;
+
+  return (
+    <div className="roi-compare" role="group" aria-label="Current versus projected monthly revenue">
+      <div className="roi-compare-row">
+        <div className="roi-compare-head">
+          <span>Current revenue / mo</span>
+          <b>
+            <AnimatedValue value={current} format={formatINR} />
+          </b>
+        </div>
+        <div className="roi-compare-track" aria-hidden="true">
+          <span className="roi-compare-base" style={{ width: `${currentShare}%` }} />
+        </div>
+      </div>
+
+      <div className="roi-compare-row is-projected">
+        <div className="roi-compare-head">
+          <span>Projected revenue / mo</span>
+          <b>
+            <AnimatedValue value={projected} format={formatINR} />
+          </b>
+        </div>
+        <div className="roi-compare-track" aria-hidden="true">
+          <span className="roi-compare-base" style={{ width: `${currentShare}%` }} />
+          <span className="roi-compare-uplift" style={{ width: `${100 - currentShare}%` }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Results: interactive revenue-uplift calculator. Inputs update every result
+ * instantly; figures are illustrative and computed by utils/roiCalculator.
+ */
+export default function ROICalculator() {
+  const [spend, setSpend] = useState(ROI_INPUTS.spend.initial);
+  const [currentRoas, setCurrentRoas] = useState(ROI_INPUTS.roas.initial);
+  const [improvementPct, setImprovementPct] = useState(ROI_INPUTS.improvement.initial);
+
+  const metrics = useMemo(
+    () => calculateRoi(spend, currentRoas, improvementPct),
+    [spend, currentRoas, improvementPct]
+  );
+
+  const summary = `Additional monthly revenue ${formatINR(metrics.extraMonthly)}. Projected monthly revenue ${formatINR(metrics.projectedRevenue)} versus ${formatINR(metrics.currentRevenue)} today. Projected ROAS ${formatRoas(metrics.projectedRoas, 2)}. Additional annual revenue ${formatINR(metrics.extraAnnual)}.`;
+
+  return (
+    <section className="section light-section pad roi-section" id="roi">
       <SectionHeading
-        eyebrow="Do the math"
-        title="What is a better funnel"
-        emphasis="worth?"
+        eyebrow="Results"
+        title="See what better performance"
+        emphasis="could be worth."
       />
 
-      <div className="tool-grid rv">
-        <div className="panel">
-          <label className="slider-label" htmlFor="roi-spend">
-            <span>Monthly ad spend</span>
-            <b>₹{spend.toLocaleString('en-IN')}</b>
-          </label>
-          <input
-            id="roi-spend"
-            className="range-input"
-            type="range"
-            min="100000"
-            max="5000000"
-            step="50000"
-            value={spend}
-            onChange={(e) => setSpend(Number(e.target.value))}
+      <div className="roi-console rv" data-sticky-cta-hide>
+        <div className="roi-results">
+          <span className="roi-label">Additional monthly revenue</span>
+          <div className="roi-primary" aria-hidden="true">
+            +<AnimatedValue value={metrics.extraMonthly} format={formatINR} />
+          </div>
+          <p className="roi-disclaimer">Illustrative estimate, not a guaranteed outcome.</p>
+
+          <RevenueComparison
+            current={metrics.currentRevenue}
+            projected={metrics.projectedRevenue}
           />
 
-          <label className="slider-label" htmlFor="roi-roas">
-            <span>Current ROAS</span>
-            <b>{currentRoas.toFixed(1)}×</b>
-          </label>
-          <input
-            id="roi-roas"
-            className="range-input"
-            type="range"
-            min="1"
-            max="8"
-            step="0.1"
-            value={currentRoas}
-            onChange={(e) => setCurrentRoas(Number(e.target.value))}
-          />
+          <dl className="roi-metrics">
+            <div>
+              <dt>Projected ROAS</dt>
+              <dd>
+                <span className="roi-metric-from">{formatRoas(currentRoas)}</span>
+                <span aria-hidden="true"> → </span>
+                <span className="sr-only"> to </span>
+                {formatRoas(metrics.projectedRoas, 2)}
+              </dd>
+            </div>
+            <div>
+              <dt>Additional annual revenue</dt>
+              <dd>
+                <AnimatedValue value={metrics.extraAnnual} format={formatINR} />
+              </dd>
+            </div>
+          </dl>
 
-          <label className="slider-label" htmlFor="roi-improvement">
-            <span>Target improvement</span>
-            <b>{improvementPct}%</b>
-          </label>
-          <input
-            id="roi-improvement"
-            className="range-input"
-            type="range"
-            min="5"
-            max="100"
-            step="5"
-            value={improvementPct}
-            onChange={(e) => setImprovementPct(Number(e.target.value))}
-          />
-
-          <p className="disclaimer-note">
-            Illustrative estimate, not a guaranteed outcome. Projected ROAS ={' '}
-            {metrics.projectedRoas.toFixed(2)}×.
+          <p className="sr-only" aria-live="polite">
+            {summary}
           </p>
         </div>
 
-        <div className="panel dark" aria-live="polite">
-          <span className="roi-kicker">ADDITIONAL MONTHLY REVENUE</span>
-          <div className="roi-big">+{formatINR(animExtraMonthly)}</div>
-          <p className="roi-submeta">
-            Projected ROAS: {metrics.projectedRoas.toFixed(2)}× ({improvementPct}% lift)
-          </p>
+        <div className="roi-inputs">
+          <span className="roi-label roi-inputs-label">Your numbers</span>
+          <RangeField
+            id="roi-spend"
+            label="Monthly ad spend"
+            value={spend}
+            displayValue={formatINRFull(spend)}
+            config={ROI_INPUTS.spend}
+            onChange={setSpend}
+          />
+          <RangeField
+            id="roi-roas"
+            label="Current ROAS"
+            value={currentRoas}
+            displayValue={formatRoas(currentRoas)}
+            config={ROI_INPUTS.roas}
+            onChange={setCurrentRoas}
+          />
+          <RangeField
+            id="roi-improvement"
+            label="Target improvement"
+            value={improvementPct}
+            displayValue={`${improvementPct}%`}
+            config={ROI_INPUTS.improvement}
+            onChange={setImprovementPct}
+          />
+        </div>
 
-          <div className="roi-bars" aria-hidden="true">
-            {barHeights.map((height, idx) => (
-              <span key={idx} style={{ height: `${height}%` }} />
-            ))}
-          </div>
-
-          <div className="roi-stats-row">
-            <div>
-              <b>{formatINR(animCurrentRev)}</b>
-              <span>Current revenue / mo</span>
-            </div>
-            <div>
-              <b>{formatINR(animProjectedRev)}</b>
-              <span>Projected revenue / mo</span>
-            </div>
-            <div>
-              <b>{formatINR(animExtraAnnual)}</b>
-              <span>Additional annual revenue</span>
-            </div>
-          </div>
-
-          <p style={{ marginTop: 24 }}>
-            <Button variant="y" href="#book">
-              Turn this into a plan →
-            </Button>
-          </p>
+        <div className="roi-actions">
+          <Button variant="y" href="#book">
+            Turn this into a plan →
+          </Button>
+          <Button variant="g" href="#book">
+            Book a call →
+          </Button>
         </div>
       </div>
     </section>
