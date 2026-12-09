@@ -1,10 +1,12 @@
 /**
- * Geometry for the Approach "journey" path.
+ * Geometry for the Approach journey: one thick continuous path that swings
+ * across the section from stop to stop.
  *
- * Wide screens use one authored composition on a fixed 1000-unit-wide grid that
- * scales uniformly with the section (SVG viewBox + percentage positioning), so the
- * curve, stroke, markers and copy keep the same proportions at every desktop width.
- * Compact screens build the path from the measured marker positions instead.
+ * The path is built from the measured centres of the illustration stops, so the
+ * same code drives every breakpoint. Between two stops the path follows a broad
+ * S-swing that lingers on each side (the copy sits in the hollow of each swing)
+ * and crosses quickly in between. Stops flagged `loop` get a full orbit around
+ * their illustration.
  */
 
 /** Smooth open curve through points (Catmull-Rom converted to cubic Béziers). */
@@ -28,106 +30,129 @@ export function smoothPath(points, tension = 0.5) {
   return d;
 }
 
-const WIDE_MARKERS = [
-  { x: 330, y: 150, side: 'right' },
-  { x: 470, y: 400, side: 'right' },
-  { x: 660, y: 790, side: 'left' },
-  { x: 570, y: 1040, side: 'left' },
-  { x: 400, y: 1290, side: 'right' },
-];
-
-const [W1, W2, W3, W4, W5] = WIDE_MARKERS;
-
 /**
- * Wide composition (units): enters from the left edge in a rising arc, drops
- * through 01 and 02, swings into one large loop, sweeps right to 03, bends back
- * through 04 and 05 and trails off towards the bottom-left.
+ * Swing from a to b. x eases with a shaped cosine (power < 1 keeps the path out
+ * on each side longer, so the swing reads as a broad bulge), y moves linearly.
  */
-export const WIDE_JOURNEY = {
-  width: 1000,
-  height: 1480,
-  strokeWidth: 44,
-  markers: WIDE_MARKERS,
-  d: smoothPath([
-    { x: -40, y: 75 },
-    { x: 150, y: 38 },
-    { x: 285, y: 92 },
-    W1,
-    { x: 345, y: 255 },
-    W2,
-    // large loop between 02 and 03
-    { x: 455, y: 510 },
-    { x: 375, y: 640 },
-    { x: 268, y: 690 },
-    { x: 188, y: 600 },
-    { x: 262, y: 498 },
-    { x: 365, y: 562 },
-    { x: 520, y: 660 },
-    { x: 615, y: 700 },
-    W3,
-    { x: 690, y: 915 },
-    W4,
-    { x: 562, y: 1150 },
-    { x: 432, y: 1222 },
-    W5,
-    { x: 360, y: 1385 },
-    { x: 240, y: 1450 },
-    { x: 120, y: 1478 },
-  ]),
-};
-
-/**
- * Compact layout: winds down a narrow left gutter, swinging alternately left and
- * right between markers so it stays curved without entering the text column.
- */
-export function compactJourneyPoints(markers, gutter) {
-  const points = [{ x: markers[0].x - gutter * 0.25, y: 0 }];
-  markers.forEach((m, i) => {
-    points.push(m);
-    const next = markers[i + 1];
-    if (next) {
-      const swing = i % 2 === 0 ? gutter * 0.82 : gutter * 0.18;
-      points.push({ x: swing, y: (m.y + next.y) / 2 });
-    }
-  });
-  const last = markers[markers.length - 1];
-  points.push({ x: gutter * 0.2, y: last.y + 70 });
-  return points;
+function swing(a, b, power, out) {
+  const steps = 360;
+  for (let i = 1; i <= steps; i += 1) {
+    const t = i / steps;
+    const c = Math.cos(Math.PI * t);
+    const s = Math.sign(c) * Math.abs(c) ** power;
+    out.push({
+      x: (a.x + b.x) / 2 + ((a.x - b.x) / 2) * s,
+      y: a.y + (b.y - a.y) * t,
+    });
+  }
 }
 
-/** Fraction (0–1) of the path length at which the path is closest to each point. */
-export function lengthFractions(pathEl, points, samples = 800) {
-  const total = pathEl.getTotalLength();
-  if (!total) return points.map(() => 0);
-  const pts = [];
-  for (let i = 0; i <= samples; i += 1) {
-    const p = pathEl.getPointAtLength((total * i) / samples);
-    pts.push({ x: p.x, y: p.y, t: i / samples });
+/** Full circle around `c`, entering and leaving at `entry` heading downwards. */
+function orbit(c, r, entrySide, out) {
+  const steps = 160;
+  for (let i = 1; i <= steps; i += 1) {
+    const th = (Math.PI * 2 * i) / steps;
+    out.push({ x: c.x + entrySide * r * Math.cos(th), y: c.y + r * Math.sin(th) });
   }
-  return points.map((m) => {
-    let best = pts[0];
-    let bestD = Infinity;
-    pts.forEach((p) => {
-      const d = (p.x - m.x) ** 2 + (p.y - m.y) ** 2;
-      if (d < bestD) {
-        bestD = d;
-        best = p;
-      }
-    });
-    return best.t;
+}
+
+/** Drop points closer than `spacing` so the path string stays light. */
+function decimate(points, spacing) {
+  const kept = [points[0]];
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const last = kept[kept.length - 1];
+    if (Math.hypot(points[i].x - last.x, points[i].y - last.y) >= spacing) kept.push(points[i]);
+  }
+  kept.push(points[points.length - 1]);
+  return kept;
+}
+
+/**
+ * Builds the journey.
+ *
+ * @param {object} o
+ * @param {number} o.width   journey box width (px)
+ * @param {number} o.height  journey box height (px)
+ * @param {Array<{x:number,y:number,r:number,loop:boolean}>} o.stops  stop centres + radius
+ * @param {number} o.stroke  path stroke width (px)
+ * @param {number} [o.power] swing shape (1 = plain cosine)
+ * @returns {{ d: string, start: {x,y}, end: {x,y}, stops: Array<{f0:number,f1:number}>, knots: Array<{v:number,f:number}> }}
+ *   f0/f1: length fractions where the path reaches / leaves each stop.
+ */
+export function buildJourney({ width, height, stops, stroke, power = 0.72 }) {
+  const half = stroke / 2;
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  const side = (s) => (s.x > width / 2 ? 1 : -1);
+
+  // Enter from the side opposite the first stop, leave towards the opposite side of the last.
+  const start = { x: side(first) > 0 ? width * 0.1 : width * 0.9, y: half };
+  const end = { x: side(last) > 0 ? width * 0.34 : width * 0.66, y: height - half };
+
+  const raw = [start];
+  const marks = []; // index in raw where each stop is reached / left
+  let from = start;
+
+  stops.forEach((stop) => {
+    const s = side(stop);
+    // Orbit only if the whole loop stays inside the box.
+    const r = stop.r + Math.max(12, stroke * 0.42) + half;
+    const fits = stop.x - r - half >= 0 && stop.x + r + half <= width;
+    if (stop.loop && fits) {
+      // Inner edge of the orbit (towards the copy) is where the swing arrives.
+      const entry = { x: stop.x - s * r, y: stop.y };
+      swing(from, entry, power, raw);
+      const i0 = raw.length - 1;
+      orbit(stop, r, -s, raw);
+      marks.push([i0, raw.length - 1]);
+      from = entry;
+    } else {
+      swing(from, stop, power, raw);
+      marks.push([raw.length - 1, raw.length - 1]);
+      from = stop;
+    }
   });
+  swing(from, end, power, raw);
+
+  // Cumulative length along the dense polyline → fractions per stop.
+  const cum = [0];
+  for (let i = 1; i < raw.length; i += 1) {
+    cum.push(cum[i - 1] + Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y));
+  }
+  const total = cum[cum.length - 1];
+  const stopFractions = marks.map(([a, b]) => ({ f0: cum[a] / total, f1: cum[b] / total }));
+
+  // Scroll knots: each stop fills as it crosses the reading line; an orbit
+  // draws while its stop passes through it.
+  const knots = [];
+  stops.forEach((stop, i) => {
+    const { f0, f1 } = stopFractions[i];
+    if (f1 > f0) {
+      knots.push({ v: (stop.y - stop.r * 0.6) / height, f: f0 });
+      knots.push({ v: (stop.y + stop.r * 0.6) / height, f: f1 });
+    } else {
+      knots.push({ v: stop.y / height, f: f0 });
+    }
+  });
+
+  return {
+    d: smoothPath(decimate(raw, 7)),
+    start,
+    end,
+    stops: stopFractions,
+    knots,
+  };
 }
 
 /**
  * Maps scroll progress (0–1 down the journey) to filled path length (0–1) so the
- * yellow reaches each marker as that marker reaches the reading line, and the
- * whole path is filled once the last step is reached. `knots` pairs each marker's
- * vertical position (0–1) with its length fraction.
+ * yellow reaches each stop as that stop reaches the reading line, and the path
+ * is complete shortly after the final stop.
  */
 export function fillForProgress(progress, knots) {
+  if (!knots.length || progress <= 0) return 0;
   const last = knots[knots.length - 1];
-  const table = [{ v: 0, f: 0 }, ...knots, { v: Math.min(1, last.v + 0.06), f: 1 }];
-  if (progress <= 0) return 0;
+  const table = [{ v: 0, f: 0 }, ...knots, { v: last.v + (1 - last.v) * 0.45, f: 1 }];
   for (let i = 1; i < table.length; i += 1) {
     const a = table[i - 1];
     const b = table[i];

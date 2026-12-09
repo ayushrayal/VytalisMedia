@@ -1270,7 +1270,7 @@ input {
   }
 }
 
-/* Approach Section — curved journey */
+/* Approach Section — illustrated growth journey */
 /* `.section`'s padding shorthand resets `.pad`'s inline padding; restore it here. */
 .approach-section {
   padding-inline: var(--pad);
@@ -1281,9 +1281,27 @@ input {
   line-height: 0.95;
 }
 
+/*
+ * One path swings between stops placed alternately right / left of each row.
+ * The copy sits in the hollow of each swing. Geometry is built in JS from the
+ * measured stop centres, so these variables are the whole layout.
+ */
 .journey {
+  --stroke: clamp(30px, 3.1vw, 48px);
+  --disc: clamp(124px, 10.5vw, 164px);
+  --row: clamp(330px, 27vw, 410px);
+  --stop-r: 80%;
+  --stop-l: 20%;
+  --copy-x-r: 16%;
+  --copy-x-l: 44%;
+  --copy-w: 42%;
+  --num: clamp(26px, 2.3vw, 36px);
+  --title: clamp(56px, 6.1vw, 100px);
+  --desc: clamp(16px, 1.2vw, 19px);
   position: relative;
-  margin-top: var(--head-gap);
+  max-width: 1440px;
+  margin: var(--head-gap) auto clamp(48px, 6vw, 96px);
+  padding: clamp(90px, 9vw, 130px) 0 calc(var(--row) * 0.55);
 }
 
 .journey-svg {
@@ -1297,153 +1315,509 @@ input {
 
 .journey-svg path {
   fill: none;
+  stroke-width: var(--stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .journey-track {
-  stroke: rgba(5, 5, 4, 0.11);
+  stroke: rgba(5, 5, 4, 0.1);
 }
 
-/* Same thickness as the track: the yellow is the completed part of the path. */
+/* Same thickness as the track: the yellow is the travelled part of the path. */
 .journey-progress {
   stroke: var(--y);
   opacity: 0;
 }
 
+.journey-dot {
+  fill: var(--k);
+}
+
+.journey-dot.is-end {
+  fill: rgba(5, 5, 4, 0.16);
+  transition: fill 0.4s ease;
+}
+
+.journey-dot.is-end.is-reached {
+  fill: var(--k);
+}
+
 .journey-list {
+  position: relative;
+  z-index: 1;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.journey-marker {
-  display: grid;
-  place-items: center;
+.journey-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+}
+
+.journey-step.is-right {
+  --stop-x: var(--stop-r);
+  --copy-x: var(--copy-x-r);
+}
+
+.journey-step.is-left {
+  --stop-x: var(--stop-l);
+  --copy-x: var(--copy-x-l);
+}
+
+/* Stop: a black disc on the path holding the stage illustration. The ivory
+   ring cuts the path either side so it reads as a station on the line. */
+.journey-stop {
+  position: absolute;
+  top: 50%;
+  left: var(--stop-x);
+  width: var(--disc);
+  height: var(--disc);
+  margin: calc(var(--disc) / -2) 0 0 calc(var(--disc) / -2);
   border-radius: 50%;
   background: var(--k);
-  color: var(--ink-muted-dark);
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  z-index: 1;
-  transition: color 0.4s ease, transform 0.5s var(--ease-cinematic);
+  box-shadow: 0 0 0 clamp(5px, 0.55vw, 8px) var(--iv);
+  overflow: hidden;
 }
 
 .journey-copy {
-  opacity: 0.5;
-  transition: opacity 0.5s ease;
+  width: var(--copy-w);
+  margin-left: var(--copy-x);
+  opacity: 0.38;
+  transform: translateY(14px);
+  transition: opacity 0.6s ease, transform 0.8s var(--ease-cinematic);
 }
 
-.journey-copy h3 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.015em;
+.journey-step.is-right .journey-copy {
+  text-align: right;
 }
 
-.journey-copy p {
-  line-height: 1.5;
-  color: var(--ch);
-}
-
-.journey-step.is-reached .journey-marker {
-  color: var(--y);
-  transform: scale(1.06);
+.journey-step.is-right .journey-copy p {
+  margin-left: auto;
 }
 
 .journey-step.is-reached .journey-copy {
   opacity: 1;
+  transform: none;
 }
 
-/* Wide: one authored composition on a 1000 × 1480 grid, scaled with the width. */
-.journey.is-wide {
-  --title: clamp(34px, 4.2cqw, 66px);
-  container-type: inline-size;
-  max-width: 1600px;
-  margin: var(--head-gap) auto clamp(48px, 7cqw, 110px);
-  aspect-ratio: 1000 / 1480;
+.journey-num {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--num);
+  line-height: 1;
+  color: var(--ch);
 }
 
-.journey.is-wide .journey-svg path {
-  stroke-width: 44px;
-}
-
-.journey.is-wide .journey-marker {
-  position: absolute;
-  left: calc(var(--mx) * 100%);
-  top: calc(var(--my) * 100%);
-  width: 5.8cqw;
-  height: 5.8cqw;
-  margin: -2.9cqw 0 0 -2.9cqw;
-  font-size: clamp(14px, 1.5cqw, 23px);
-  box-shadow: 0 0 0 0.6cqw var(--iv);
-}
-
-.journey.is-wide .journey-copy {
-  position: absolute;
-  top: calc(var(--my) * 100%);
-  width: 26cqw;
-  margin-top: calc(var(--title) * -0.52);
-}
-
-.journey.is-wide .is-right .journey-copy {
-  left: calc(var(--mx) * 100% + 5.3cqw);
-}
-
-.journey.is-wide .is-left .journey-copy {
-  right: calc((1 - var(--mx)) * 100% + 5.3cqw);
-  text-align: right;
-}
-
-.journey.is-wide .journey-copy h3 {
+.journey-copy h3 {
+  margin: 0.08em 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: var(--title);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
 }
 
-.journey.is-wide .journey-copy p {
-  margin-top: 0.8cqw;
-  font-size: clamp(14px, 1.5cqw, 19px);
+.journey-copy p {
+  max-width: 27ch;
+  margin-top: 0.75em;
+  font-size: var(--desc);
+  line-height: 1.45;
+  color: var(--ch);
 }
 
-/* Compact: path winds down a left gutter, copy beside it (built from layout). */
-.journey.is-compact {
-  --marker: 42px;
-  padding: 36px 0 44px;
+/* Desktop: nudge each stop so the swings vary instead of repeating. */
+@media (min-width: 1024px) {
+  .journey-step.is-stage-1 { --stop-x: 80%; }
+  .journey-step.is-stage-2 { --stop-x: 19%; }
+  .journey-step.is-stage-3 { --stop-x: 85%; }
+  .journey-step.is-stage-4 { --stop-x: 16%; }
+  .journey-step.is-stage-5 { --stop-x: 77%; }
 }
 
-.journey.is-compact .journey-svg path {
-  stroke-width: 14px;
+/* Tablet: same composition, tighter. */
+@media (max-width: 1023px) {
+  .journey {
+    --stroke: 30px;
+    --disc: 120px;
+    --row: 330px;
+    --stop-r: 82%;
+    --stop-l: 18%;
+    --copy-x-r: 4%;
+    --copy-x-l: 45%;
+    --copy-w: 53%;
+    --title: clamp(50px, 7.4vw, 64px);
+    --desc: 16px;
+    padding: 80px 0 190px;
+  }
 }
 
-.journey.is-compact .journey-step {
-  position: relative;
-  padding: 0 0 44px 74px;
+/* Phone: the path swings edge to edge; copy takes the inner two thirds. */
+@media (max-width: 699px) {
+  .journey {
+    --stroke: clamp(22px, 6.4vw, 30px);
+    --disc: clamp(84px, 25vw, 112px);
+    --row: 340px;
+    --stop-r: 86%;
+    --stop-l: 14%;
+    --copy-x-r: 0%;
+    --copy-x-l: 33%;
+    --copy-w: 64%;
+    --num: 24px;
+    --title: clamp(38px, 12vw, 52px);
+    --desc: 15px;
+    padding: 110px 0 170px;
+  }
+
+  .journey-step.is-right .journey-copy {
+    text-align: left;
+  }
+
+  .journey-step.is-right .journey-copy p {
+    margin-left: 0;
+  }
+
+  .journey-stop {
+    box-shadow: 0 0 0 5px var(--iv);
+  }
 }
 
-.journey.is-compact .journey-marker {
-  position: absolute;
-  top: 0;
-  left: 28px;
-  width: var(--marker);
-  height: var(--marker);
-  margin-left: calc(var(--marker) / -2);
-  font-size: 13px;
-  box-shadow: 0 0 0 4px var(--iv);
+/* ---- Stage illustrations (StageIllustrations.jsx) ----
+   Line art in ivory on the black stop; yellow marks what each stage switches on.
+   Resting state is dim; `.is-reached` plays the moment. */
+.ill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.4;
+  transition: opacity 0.6s ease;
 }
 
-.journey.is-compact .journey-copy {
-  max-width: 34ch;
+.journey-step.is-reached .ill {
+  opacity: 1;
 }
 
-.journey.is-compact .journey-copy h3 {
-  font-size: 36px;
-  line-height: var(--marker);
+.ill path,
+.ill line,
+.ill circle,
+.ill rect {
+  fill: none;
+  stroke: var(--iv);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.journey.is-compact .journey-copy p {
-  margin-top: 2px;
-  font-size: 15px;
+/* 01 Audit — bulb switches on */
+.ill-bulb .ill-bulb-glow {
+  fill: var(--y);
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.2s;
+}
+
+.ill-bulb .ill-bulb-glass {
+  fill: var(--y);
+  fill-opacity: 0;
+}
+
+.ill-bulb .ill-ray {
+  stroke: var(--y);
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 60px 50px;
+  transform: rotate(var(--a)) scale(0.72);
+  transition: opacity 0.4s ease, transform 0.6s var(--ease-cinematic);
+}
+
+.is-reached .ill-bulb .ill-bulb-glow {
+  opacity: 0.7;
+}
+
+.is-reached .ill-bulb .ill-bulb-glass {
+  stroke: var(--y);
+  fill-opacity: 1;
+  animation: ill-bulb-on 0.7s ease-out;
+}
+
+.is-reached .ill-bulb .ill-bulb-filament {
+  stroke: var(--k);
+}
+
+.is-reached .ill-bulb .ill-ray {
+  opacity: 1;
+  transform: rotate(var(--a)) scale(1);
+  transition-delay: calc(0.45s + var(--i) * 0.06s);
+}
+
+@keyframes ill-bulb-on {
+  0% { fill-opacity: 0; }
+  28% { fill-opacity: 0.9; }
+  42% { fill-opacity: 0.25; }
+  100% { fill-opacity: 1; }
+}
+
+/* 02 Strategy — nodes connect, target locks */
+.ill-target .ill-target-links path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.55s ease;
+}
+
+.ill-target .ill-target-nodes circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.7);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.3s ease;
+}
+
+.ill-target .ill-target-rings {
+  transform-box: view-box;
+  transform-origin: 64px 62px;
+  transform: scale(1.28) rotate(-35deg);
+  transition: transform 0.75s cubic-bezier(0.34, 1.4, 0.64, 1) 0.55s;
+}
+
+.ill-target .ill-target-core {
+  fill: var(--y);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.15s;
+}
+
+.is-reached .ill-target .ill-target-nodes circle {
+  fill: var(--y);
+  stroke: var(--y);
+  transform: scale(1);
+  transition-delay: calc(var(--i) * 0.1s);
+}
+
+.is-reached .ill-target .ill-target-links path {
+  stroke-dashoffset: 0;
+}
+
+.is-reached .ill-target .ill-target-links path:nth-child(1) { transition-delay: 0.15s; }
+.is-reached .ill-target .ill-target-links path:nth-child(2) { transition-delay: 0.25s; }
+.is-reached .ill-target .ill-target-links path:nth-child(3) { transition-delay: 0.35s; }
+
+.is-reached .ill-target .ill-target-rings {
+  transform: none;
+}
+
+.is-reached .ill-target .ill-target-core {
+  transform: scale(1);
+}
+
+/* 03 Launch — ignition, lift-off */
+.ill-rocket .ill-rocket-body,
+.ill-rocket .ill-rocket-fin {
+  fill: var(--k);
+}
+
+.ill-rocket .ill-rocket-window {
+  fill: var(--y);
+  fill-opacity: 0;
+  transition: fill-opacity 0.3s ease;
+}
+
+.ill-rocket .ill-rocket-craft {
+  transform: translateY(10px);
+  transition: transform 1.2s cubic-bezier(0.55, 0, 0.2, 1) 0.3s;
+}
+
+.ill-rocket .ill-rocket-flame {
+  transform-box: view-box;
+  transform-origin: 60px 76px;
+  transform: scaleY(0);
+  transition: transform 0.35s ease 0.1s;
+}
+
+.ill-rocket .ill-flame-outer {
+  fill: var(--y);
+  stroke: none;
+}
+
+.ill-rocket .ill-flame-inner {
+  fill: var(--iv);
+  stroke: none;
+}
+
+.ill-rocket .ill-flame-outer,
+.ill-rocket .ill-flame-inner {
+  transform-box: view-box;
+  transform-origin: 60px 76px;
+}
+
+.ill-rocket .ill-rocket-trail path {
+  stroke-dasharray: 3 9;
+  opacity: 0;
+  transition: opacity 0.5s ease 0.7s;
+}
+
+.is-reached .ill-rocket .ill-rocket-window {
+  fill-opacity: 1;
+}
+
+.is-reached .ill-rocket .ill-rocket-craft {
+  transform: translateY(-9px);
+}
+
+.is-reached .ill-rocket .ill-rocket-flame {
+  transform: scaleY(1);
+}
+
+.is-reached .ill-rocket .ill-flame-outer,
+.is-reached .ill-rocket .ill-flame-inner {
+  animation: ill-flicker 0.18s ease-in-out infinite alternate;
+}
+
+.is-reached .ill-rocket .ill-flame-inner {
+  animation-delay: -0.09s;
+}
+
+.is-reached .ill-rocket .ill-rocket-trail path {
+  opacity: 0.45;
+  animation: ill-trail 0.6s linear infinite;
+}
+
+@keyframes ill-flicker {
+  from { transform: scaleY(0.84); }
+  to { transform: scaleY(1.06); }
+}
+
+@keyframes ill-trail {
+  to { stroke-dashoffset: -12; }
+}
+
+/* 04 Test — two variants, meters fill, B wins */
+.ill-split .ill-variant {
+  opacity: 0.55;
+  transform: translateY(6px);
+  transition: opacity 0.5s ease, transform 0.6s var(--ease-cinematic);
+}
+
+.ill-split .ill-art,
+.ill-split .ill-meter-track {
+  fill: rgba(234, 234, 220, 0.2);
+  stroke: none;
+}
+
+.ill-split .ill-letter {
+  fill: var(--iv);
+  font: 700 11px var(--font-display);
+  text-anchor: middle;
+}
+
+.ill-split .ill-meter {
+  fill: var(--iv);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.8s var(--ease-cinematic) 0.55s;
+}
+
+.ill-split .ill-card {
+  transition: stroke 0.35s ease 1.35s;
+}
+
+.ill-split .ill-winner {
+  transform-box: view-box;
+  transform-origin: 98px 31px;
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.4s;
+}
+
+.ill-split .ill-winner circle {
+  fill: var(--y);
+  stroke: none;
+}
+
+.ill-split .ill-winner path {
+  stroke: var(--k);
+  stroke-width: 2.6;
+}
+
+.is-reached .ill-split .ill-variant {
+  transform: none;
+}
+
+.is-reached .ill-split .ill-variant-a {
+  opacity: 0.7;
+  transition-delay: 0.1s;
+}
+
+.is-reached .ill-split .ill-variant-b {
+  opacity: 1;
+  transition-delay: 0.22s;
+}
+
+.is-reached .ill-split .ill-variant-a .ill-meter {
+  transform: scaleX(0.42);
+}
+
+.is-reached .ill-split .ill-variant-b .ill-meter {
+  fill: var(--y);
+  transform: scaleX(0.92);
+  transition-delay: 0.7s;
+}
+
+.is-reached .ill-split .ill-variant-b .ill-card {
+  stroke: var(--y);
+}
+
+.is-reached .ill-split .ill-winner {
+  transform: scale(1);
+}
+
+/* 05 Scale — bars grow in turn, trend climbs, chart lifts */
+.ill-growth .ill-growth-chart {
+  transform: translateY(8px);
+  transition: transform 1.3s var(--ease-cinematic) 0.2s;
+}
+
+.ill-growth .ill-bar {
+  fill: rgba(234, 234, 220, 0.3);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0.2);
+  transition: transform 0.6s var(--ease-cinematic), fill 0.4s ease;
+}
+
+.ill-growth .ill-trend {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.7s ease 0.9s;
+}
+
+.ill-growth .ill-trend-head {
+  opacity: 0;
+  transition: opacity 0.3s ease 1.5s;
+}
+
+.is-reached .ill-growth .ill-growth-chart {
+  transform: translateY(-4px);
+}
+
+.is-reached .ill-growth .ill-bar {
+  fill: var(--y);
+  transform: none;
+  transition-delay: calc(0.15s + var(--i) * 0.14s);
+}
+
+.is-reached .ill-growth .ill-trend {
+  stroke-dashoffset: 0;
+}
+
+.is-reached .ill-growth .ill-trend-head {
+  opacity: 1;
 }
 
 /* Media showcase (Approach): Video → Creatives → Video → Creatives.

@@ -1,24 +1,19 @@
 import { useLayoutEffect, useRef } from 'react';
 import { PROCESS_STEPS } from '../../data/process';
-import { useViewportTier } from '../../hooks/useViewportTier';
 import { useGsap } from '../animations/useGsap';
-import {
-  WIDE_JOURNEY,
-  compactJourneyPoints,
-  fillForProgress,
-  lengthFractions,
-  smoothPath,
-} from './journeyPath';
+import { buildJourney, fillForProgress } from './journeyPath';
 import MediaShowcase from './MediaShowcase';
+import { STAGE_ILLUSTRATIONS } from './StageIllustrations';
 
-const COMPACT_GUTTER = 56;
+// Stops alternate right / left; Strategy and Test get an orbit where it fits.
+const LOOP_STOPS = new Set([1, 3]);
 
 /**
- * Keeps the yellow progress stroke and the reached steps in sync with
- * `progressRef` (0–1 scroll progress). Wide: authored geometry. Compact: path
- * rebuilt from the measured marker positions on resize.
+ * Builds the path from the measured stop positions (every breakpoint, rebuilt
+ * on resize) and keeps the yellow progress and reached stages in sync with
+ * `progressRef` (0–1 scroll progress through the journey).
  */
-function useJourneyGeometry(journeyRef, isWide, progressRef, reachedAllRef, applyRef) {
+function useJourneyGeometry(journeyRef, progressRef, reachedAllRef, applyRef) {
   useLayoutEffect(() => {
     const journey = journeyRef.current;
     if (!journey) return undefined;
@@ -26,55 +21,64 @@ function useJourneyGeometry(journeyRef, isWide, progressRef, reachedAllRef, appl
     const svg = journey.querySelector('.journey-svg');
     const track = journey.querySelector('.journey-track');
     const progress = journey.querySelector('.journey-progress');
+    const startDot = journey.querySelector('.journey-dot.is-start');
+    const endDot = journey.querySelector('.journey-dot.is-end');
     const steps = [...journey.querySelectorAll('.journey-step')];
-    const geometry = { length: 0, fractions: [], knots: [] };
+    const geo = { length: 0, stops: [], knots: [] };
+    let lastKey = '';
 
     const apply = () => {
-      const total = geometry.length;
+      const total = geo.length;
       if (!total) return;
-      const fill = reachedAllRef.current ? 1 : fillForProgress(progressRef.current, geometry.knots);
+      const fill = reachedAllRef.current ? 1 : fillForProgress(progressRef.current, geo.knots);
       progress.style.strokeDasharray = `${total} ${total}`;
       progress.style.strokeDashoffset = `${total * (1 - fill)}`;
       progress.style.opacity = fill > 0.001 ? '1' : '0';
+      endDot.classList.toggle('is-reached', fill >= 0.999);
       steps.forEach((step, i) => {
-        step.classList.toggle('is-reached', fill >= geometry.fractions[i] - 0.004);
+        step.classList.toggle('is-reached', fill >= geo.stops[i].f0 - 0.002);
       });
     };
 
-    const measureGeometry = (markers, height) => {
-      geometry.length = track.getTotalLength();
-      geometry.fractions = lengthFractions(track, markers);
-      geometry.knots = markers.map((m, i) => ({ v: m.y / height, f: geometry.fractions[i] }));
+    const build = () => {
+      const box = journey.getBoundingClientRect();
+      const width = journey.clientWidth;
+      const height = journey.clientHeight;
+      if (!width || !height) return;
+
+      const stops = steps.map((step, i) => {
+        const r = step.querySelector('.journey-stop').getBoundingClientRect();
+        return {
+          x: r.left - box.left + r.width / 2,
+          y: r.top - box.top + r.height / 2,
+          r: r.width / 2,
+          loop: LOOP_STOPS.has(i),
+        };
+      });
+      const stroke = parseFloat(getComputedStyle(track).strokeWidth) || 24;
+      const key = [width, height, stroke, ...stops.map((s) => `${s.x.toFixed(1)},${s.y.toFixed(1)}`)].join('|');
+      if (key === lastKey) return;
+      lastKey = key;
+
+      const j = buildJourney({ width, height, stops, stroke });
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      track.setAttribute('d', j.d);
+      progress.setAttribute('d', j.d);
+      [
+        [startDot, j.start],
+        [endDot, j.end],
+      ].forEach(([dot, p]) => {
+        dot.setAttribute('cx', p.x.toFixed(1));
+        dot.setAttribute('cy', p.y.toFixed(1));
+        dot.setAttribute('r', (stroke * 0.62).toFixed(1));
+      });
+      geo.length = track.getTotalLength();
+      geo.stops = j.stops;
+      geo.knots = j.knots;
       apply();
     };
 
     applyRef.current = apply;
-
-    if (isWide) {
-      measureGeometry(WIDE_JOURNEY.markers, WIDE_JOURNEY.height);
-      return () => {
-        applyRef.current = () => {};
-      };
-    }
-
-    const build = () => {
-      const width = journey.clientWidth;
-      const height = journey.clientHeight;
-      if (!width || !height) return;
-      const markers = steps.map((step) => {
-        const marker = step.querySelector('.journey-marker');
-        return {
-          x: step.offsetLeft + marker.offsetLeft + marker.offsetWidth / 2,
-          y: step.offsetTop + marker.offsetTop + marker.offsetHeight / 2,
-        };
-      });
-      const d = smoothPath(compactJourneyPoints(markers, COMPACT_GUTTER));
-      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      track.setAttribute('d', d);
-      progress.setAttribute('d', d);
-      measureGeometry(markers, height);
-    };
-
     build();
     const observer = new ResizeObserver(build);
     observer.observe(journey);
@@ -84,14 +88,14 @@ function useJourneyGeometry(journeyRef, isWide, progressRef, reachedAllRef, appl
       observer.disconnect();
       applyRef.current = () => {};
     };
-  }, [journeyRef, isWide, progressRef, reachedAllRef, applyRef]);
+  }, [journeyRef, progressRef, reachedAllRef, applyRef]);
 }
 
 /**
- * Approach: a thick curved journey path through the process steps. Yellow fills
- * the path from its start as the section scrolls (GSAP ScrollTrigger), reaching
- * each marker in turn and the whole path at the final step. Fully filled and
- * static under reduced motion.
+ * Approach: an illustrated growth journey. One thick path swings across the
+ * section through five stops; yellow draws along it with the visitor's scroll
+ * (GSAP ScrollTrigger, scrubbed, no pinning) and each stage's illustration plays
+ * as the yellow reaches it. Fully drawn and static under reduced motion.
  */
 export default function Process() {
   const sectionRef = useRef(null);
@@ -99,11 +103,8 @@ export default function Process() {
   const progressRef = useRef(0);
   const reachedAllRef = useRef(false);
   const applyRef = useRef(() => {});
-  const tier = useViewportTier();
-  // The authored curve needs ≥1024px; tablets and phones use the vertical journey.
-  const isWide = tier === 'wide';
 
-  useJourneyGeometry(journeyRef, isWide, progressRef, reachedAllRef, applyRef);
+  useJourneyGeometry(journeyRef, progressRef, reachedAllRef, applyRef);
 
   useGsap(
     sectionRef,
@@ -169,38 +170,34 @@ export default function Process() {
         <em>five moves.</em>
       </h2>
 
-      <div ref={journeyRef} className={`journey ${isWide ? 'is-wide' : 'is-compact'}`}>
-        <svg
-          className="journey-svg"
-          viewBox={isWide ? `0 0 ${WIDE_JOURNEY.width} ${WIDE_JOURNEY.height}` : undefined}
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path className="journey-track" d={isWide ? WIDE_JOURNEY.d : undefined} />
-          <path className="journey-progress" d={isWide ? WIDE_JOURNEY.d : undefined} />
+      <div ref={journeyRef} className="journey">
+        <svg className="journey-svg" aria-hidden="true" focusable="false">
+          <path className="journey-track" />
+          <path className="journey-progress" />
+          <circle className="journey-dot is-start" r="0" />
+          <circle className="journey-dot is-end" r="0" />
         </svg>
 
         <ol className="journey-list">
           {PROCESS_STEPS.map((step, i) => {
-            const m = WIDE_JOURNEY.markers[i];
-            const style = isWide
-              ? { '--mx': m.x / WIDE_JOURNEY.width, '--my': m.y / WIDE_JOURNEY.height }
-              : undefined;
+            const Illustration = STAGE_ILLUSTRATIONS[i];
             return (
               <li
                 key={step.num}
-                className={`journey-step${isWide ? ` is-${m.side}` : ''}`}
-                style={style}
+                className={`journey-step ${i % 2 === 0 ? 'is-right' : 'is-left'} is-stage-${i + 1}`}
               >
-                <span className="journey-marker" aria-hidden="true">
-                  {step.num}
-                </span>
                 <div className="journey-copy">
+                  <span className="journey-num" aria-hidden="true">
+                    {step.num}
+                  </span>
                   <h3>
                     <span className="sr-only">Step {step.num}: </span>
                     {step.title}
                   </h3>
                   <p>{step.description}</p>
+                </div>
+                <div className="journey-stop" aria-hidden="true">
+                  {Illustration ? <Illustration /> : null}
                 </div>
               </li>
             );
