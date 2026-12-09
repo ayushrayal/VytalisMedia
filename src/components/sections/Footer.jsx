@@ -95,7 +95,7 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} Vytalis Media · *Illustrative placeholder benchmarks
+            © {new Date().getFullYear()} Vytalis Media
           </span>
           <span>Privacy · Terms</span>
         </div>

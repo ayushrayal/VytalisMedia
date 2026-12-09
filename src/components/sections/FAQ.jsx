@@ -1,26 +1,103 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import logoImg from '../../assets/images/logo.png';
 import { FAQS, FIT_GOOD, FIT_NOT } from '../../data/faqs';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import SectionHeading from '../common/SectionHeading';
 
+// How long the "typing" dots show before the reply lands.
+const TYPING_MS = 620;
+
+const toParagraphs = (answer) => (Array.isArray(answer) ? answer : [answer]);
+
 /**
- * Qualification fit comparison + accessible FAQ accordion. Answers open to their
- * natural height (CSS grid-row transition), one at a time.
+ * Vytalis Media's reply to one question: a chat bubble with the VM avatar.
+ * The wrapper's height is measured and animated so the thread grows and
+ * shrinks smoothly as replies appear and disappear.
+ */
+function Reply({ faq, active, typing, panelId, triggerId }) {
+  const innerRef = useRef(null);
+  const [height, setHeight] = useState(0);
+
+  useLayoutEffect(() => {
+    const inner = innerRef.current;
+    if (!inner) return undefined;
+    if (!active) {
+      setHeight(0);
+      return undefined;
+    }
+    const measure = () => setHeight(inner.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [active, typing]);
+
+  const paragraphs = toParagraphs(faq.answer);
+
+  return (
+    <div
+      id={panelId}
+      className="faq-reply"
+      style={{ height }}
+      role="region"
+      aria-labelledby={triggerId}
+      aria-hidden={!active}
+      inert={!active}
+    >
+      <div ref={innerRef} className="faq-reply-inner">
+        <div key={typing ? 'typing' : 'answer'} className={`faq-bubble${typing ? ' is-typing' : ''}`}>
+          {typing ? (
+            <>
+              <span className="faq-typing" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="sr-only">{paragraphs.join(' ')}</span>
+            </>
+          ) : (
+            paragraphs.map((text) => <p key={text}>{text}</p>)
+          )}
+        </div>
+        <span className="faq-avatar" aria-hidden="true">
+          <img src={logoImg} alt="" width="40" height="40" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Qualification fit comparison + conversation-style FAQ.
+ *
+ * Questions read like the visitor's messages. Selecting one outlines it and
+ * Vytalis Media "replies": typing dots, then the answer bubble beside the VM
+ * avatar. One answer is always open; the previous reply folds away as the next
+ * arrives. Content comes from `FAQS` in src/data/faqs.js.
  */
 export default function FAQ() {
-  const [openId, setOpenId] = useState(FAQS[0]?.id || null);
+  const reducedMotion = useReducedMotion();
+  const [activeId, setActiveId] = useState(FAQS[0]?.id ?? null);
+  const [typing, setTyping] = useState(false);
+  const timerRef = useRef(0);
 
-  const toggleItem = (id) => {
-    setOpenId((prev) => (prev === id ? null : id));
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const select = (id) => {
+    if (id === activeId) return;
+    window.clearTimeout(timerRef.current);
+    setActiveId(id);
+    if (reducedMotion) {
+      setTyping(false);
+      return;
+    }
+    setTyping(true);
+    timerRef.current = window.setTimeout(() => setTyping(false), TYPING_MS);
   };
 
   return (
     <section className="section light-section pad faq-section" id="faq">
-      <SectionHeading
-        eyebrow="Good to know"
-        title="Fit, then"
-        emphasis="FAQ."
-        headingStyle={{ marginBottom: 20 }}
-      />
+      <SectionHeading eyebrow="FAQ" title="Before you" emphasis="book a call." />
 
       <div className="fit-grid rv">
         <div className="fit-card fit-good">
@@ -51,43 +128,43 @@ export default function FAQ() {
         </div>
       </div>
 
-      <div className="faq-list">
-        {FAQS.map((faq) => {
-          const isOpen = openId === faq.id;
-          const panelId = `faq-panel-${faq.id}`;
-          const triggerId = `faq-trigger-${faq.id}`;
+      <div className="faq-chat">
+        <div className="faq-chat-intro rv">
+          <h3>Common questions</h3>
+          <p>
+            Don’t see yours? Email{' '}
+            <a href="mailto:hello@vytalismedia.com">hello@vytalismedia.com</a>.
+          </p>
+        </div>
 
-          return (
-            <div
-              key={faq.id}
-              className={`faq-item${isOpen ? ' open' : ''}`}
-            >
-              <button
-                id={triggerId}
-                type="button"
-                className="faq-trigger"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => toggleItem(faq.id)}
-              >
-                <span>{faq.question}</span>
-                <span className="faq-icon" aria-hidden="true" />
-              </button>
-              <div
-                id={panelId}
-                role="region"
-                aria-labelledby={triggerId}
-                className="faq-panel"
-                aria-hidden={!isOpen}
-                inert={!isOpen}
-              >
-                <div className="faq-panel-inner">
-                  <p>{faq.answer}</p>
-                </div>
+        <div className="faq-thread rv">
+          {FAQS.map((faq) => {
+            const active = faq.id === activeId;
+            const panelId = `faq-panel-${faq.id}`;
+            const triggerId = `faq-trigger-${faq.id}`;
+            return (
+              <div key={faq.id} className={`faq-turn${active ? ' is-active' : ''}`}>
+                <button
+                  id={triggerId}
+                  type="button"
+                  className="faq-question"
+                  aria-expanded={active}
+                  aria-controls={panelId}
+                  onClick={() => select(faq.id)}
+                >
+                  {faq.question}
+                </button>
+                <Reply
+                  faq={faq}
+                  active={active}
+                  typing={active && typing}
+                  panelId={panelId}
+                  triggerId={triggerId}
+                />
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </section>
   );

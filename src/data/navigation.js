@@ -35,10 +35,10 @@ export const MARQUEE_ROW_ONE = [
 ];
 
 export const MARQUEE_ROW_TWO = [
-  'PERFORMANCE',
-  'SCALE',
-  'PROFIT',
-  'GROWTH',
+  'STRATEGY',
+  'LANDING PAGES',
+  'EDITING',
+  'SHOOTS',
 ];
 
 export const FOOTER_COLUMNS = {

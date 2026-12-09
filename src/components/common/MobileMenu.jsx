@@ -27,6 +27,7 @@ export default function MobileMenu({ isOpen, onClose, activeSection }) {
     <nav
       id="mobile-navigation"
       className={`mobile-menu${isOpen ? ' open' : ''}`}
+      data-lenis-prevent
       aria-label="Mobile navigation"
       aria-hidden={!isOpen}
     >

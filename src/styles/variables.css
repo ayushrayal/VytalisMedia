@@ -24,6 +24,8 @@
 
   /* Layout & Spacing */
   --pad: clamp(20px, 5vw, 64px);
+  /* Space between a section heading and the content it introduces. */
+  --head-gap: clamp(36px, 4.5vw, 64px);
   --radius-card: 28px;
   --radius-stack: 32px;
   --radius-section: clamp(28px, 5vw, 64px);

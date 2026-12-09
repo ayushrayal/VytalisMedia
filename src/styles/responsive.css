@@ -15,18 +15,17 @@
 
   .menu-toggle {
     display: grid;
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .nav-shell {
+    padding: 6px 6px 6px 14px;
   }
 
   .site-header {
-    padding-top: 12px;
-    padding-bottom: 12px;
-  }
-
-  .site-header.scrolled {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
   }
 
   .brand {
@@ -34,10 +33,10 @@
     font-size: 18px;
   }
 
-  .brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+  .site-header .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
   }
 
   .header-actions .btn {
@@ -49,8 +48,13 @@
     grid-template-columns: 1fr;
   }
 
-  .faq-panel p {
-    padding-right: 0;
+  .faq-chat {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .faq-chat-intro {
+    position: static;
   }
 
 
@@ -212,68 +216,42 @@
     grid-column: 1 / -1;
   }
 
-  .hero-ghost {
-    top: 14%;
-  }
-
   .case-preview-float {
     display: none;
   }
 }
 
 @media (max-width: 699px) {
-  .hero h1 .hero-line {
-    display: inline;
-    white-space: normal;
-  }
-}
-
-@media (max-width: 520px) {
-  .hero-inner {
-    padding-top: 96px;
+  /* Hero: controlled headline, swipeable carousel, stacked CTAs. */
+  .hero {
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 104px 0 56px;
   }
 
   .hero h1 {
-    font-size: clamp(40px, 12.4vw, 60px);
-    line-height: 1;
-    margin: 0 0 20px;
+    font-size: clamp(46px, 14vw, 66px);
   }
 
-  .hero-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .hero-row p {
-    max-width: 30ch;
-    font-size: 17px;
-    text-wrap: pretty;
+  .hero-carousel {
+    --card: min(66vw, 290px);
+    perspective: 1100px;
   }
 
   .hero .hero-cta-group {
     display: grid;
     grid-template-columns: 1fr;
+    width: min(100%, 360px);
     gap: 10px;
-    margin-top: 24px;
   }
 
   .hero .hero-cta-group .btn {
     width: 100%;
   }
+}
 
-  /* All four metrics in a 2×2 grid instead of hiding the last one. */
-  .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 16px;
-    margin-top: 28px;
-    padding-top: 20px;
-  }
-
-  .hero-stat b {
-    font-size: clamp(28px, 9vw, 36px);
-  }
-
+@media (max-width: 520px) {
   .btn {
     padding: 14px 22px;
   }
@@ -311,9 +289,22 @@
     font-size: 15px;
   }
 
-  .faq-icon {
-    width: 36px;
-    height: 36px;
+  .faq-question {
+    padding: 15px 20px;
+  }
+
+  .faq-turn.is-active .faq-question {
+    width: 86%;
+  }
+
+  .faq-bubble {
+    max-width: calc(100% - 46px);
+    padding: 16px 20px;
+  }
+
+  .faq-avatar {
+    width: 34px;
+    height: 34px;
   }
 
   .final-cta-actions.hero-cta-group {

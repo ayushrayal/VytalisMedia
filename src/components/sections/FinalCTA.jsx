@@ -8,7 +8,7 @@ export default function FinalCTA() {
     <section className="section final-cta pad" data-sticky-cta-hide>
       <div className="eyebrow rv">Let’s talk</div>
       <h2 className="rv">
-        Ready to scale <em>profitably?</em>
+        Let’s look at <em>your numbers.</em>
       </h2>
       <div className="hero-cta-group final-cta-actions rv">
         <Button variant="k" href="#book">

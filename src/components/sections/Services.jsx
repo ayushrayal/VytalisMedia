@@ -81,7 +81,7 @@ export default function Services() {
         ))}
       </div>
 
-      <div className="service-marquee rv">
+      <div className="service-marquee rv" data-lenis-prevent-horizontal>
         <div className="service-marquee-track">
           {Array.from({ length: CHIP_COPIES }, (_, copy) => (
             <ul

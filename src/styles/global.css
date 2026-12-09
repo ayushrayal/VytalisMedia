@@ -9,7 +9,7 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
-  scroll-padding-top: 76px;
+  scroll-padding-top: 100px;
 }
 
 body {
@@ -58,9 +58,10 @@ input {
   padding-right: var(--pad);
 }
 
+/* Vertical rhythm only: inline padding comes from `.pad`, so the two never fight. */
 .section {
   position: relative;
-  padding: clamp(80px, 11vw, 150px) 0;
+  padding-block: clamp(80px, 11vw, 150px);
 }
 
 .eyebrow {
@@ -252,72 +253,86 @@ input {
 }
 
 /* Navbar & Mobile Menu */
+/* Floating pill navigation */
 .site-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 50;
+  padding: 14px var(--pad);
+  pointer-events: none;
+}
+
+.nav-shell {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px var(--pad);
-  transition: background 0.35s ease, padding 0.35s ease, border-color 0.35s ease;
-  border-bottom: 1px solid transparent;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 8px 8px 18px;
+  border-radius: 99px;
+  background: rgba(19, 19, 15, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  pointer-events: auto;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
 }
 
-.site-header.scrolled {
-  background: rgba(5, 5, 4, 0.84);
-  backdrop-filter: blur(14px);
-  padding-top: 10px;
-  padding-bottom: 10px;
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+.site-header.scrolled .nav-shell {
+  background: rgba(19, 19, 15, 0.97);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+
+.site-header .brand-mark {
+  width: 34px;
+  height: 34px;
 }
 
 .brand {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   text-decoration: none;
-  font: 800 20px var(--font-display);
+  font: 800 18px var(--font-display);
   letter-spacing: -0.02em;
 }
 
 .nav-links {
   display: flex;
-  gap: 30px;
+  gap: 2px;
   align-items: center;
 }
 
 .nav-links a {
+  padding: 9px 14px;
+  border-radius: 99px;
   text-decoration: none;
   font-size: 15px;
-  opacity: 0.72;
-  transition: opacity 0.2s ease, color 0.2s ease;
-  position: relative;
+  color: rgba(255, 255, 255, 0.74);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.nav-links a:hover,
+.nav-links a:hover {
+  color: var(--w);
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .nav-links a.active {
-  opacity: 1;
   color: var(--y);
-}
-
-.nav-links a.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -6px;
-  height: 1.5px;
-  background: var(--y);
-  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .header-actions {
   display: flex;
   gap: 10px;
   align-items: center;
+}
+
+.header-actions .btn {
+  padding: 12px 20px;
+  font-size: 15px;
 }
 
 .menu-toggle {
@@ -367,7 +382,7 @@ input {
   justify-content: center;
   padding: 80px var(--pad) 40px;
   gap: 8px;
-  clip-path: circle(0 at calc(100% - 44px) 40px);
+  clip-path: circle(0 at calc(100% - var(--pad) - 30px) 44px);
   transition: clip-path 0.7s var(--ease-curtain), visibility 0.7s;
   visibility: hidden;
   pointer-events: none;
@@ -375,7 +390,7 @@ input {
 }
 
 .mobile-menu.open {
-  clip-path: circle(150% at calc(100% - 44px) 40px);
+  clip-path: circle(150% at calc(100% - var(--pad) - 30px) 44px);
   visibility: visible;
   pointer-events: auto;
 }
@@ -402,96 +417,35 @@ input {
   color: var(--ch);
 }
 
-/* Hero Section */
+/* Hero Section — "From Vision to Execution." + 3D media carousel */
 .hero {
   position: relative;
   min-height: 100svh;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
+  gap: clamp(22px, 3.6vh, 44px);
+  padding: clamp(104px, 14vh, 140px) 0 clamp(36px, 6vh, 64px);
+  background: var(--k);
   overflow: hidden;
-  background: radial-gradient(ellipse at 70% 30%, #2b2a05 0%, var(--k) 60%);
-}
-
-.hero-canvas-wrap {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.hero-canvas-wrap canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.aurora {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.48;
-  pointer-events: none;
-  animation: auroraDrift 14s ease-in-out infinite alternate;
-}
-
-.aurora-a {
-  width: 46vw;
-  height: 46vw;
-  background: rgba(242, 234, 26, 0.33);
-  top: -12vw;
-  right: -8vw;
-}
-
-.aurora-b {
-  width: 34vw;
-  height: 34vw;
-  background: rgba(231, 95, 42, 0.26);
-  bottom: -10vw;
-  left: -8vw;
-  animation-delay: -7s;
-}
-
-@keyframes auroraDrift {
-  to {
-    transform: translate(-6vw, 6vw) scale(1.2);
-  }
-}
-
-.hero-ghost {
-  position: absolute;
-  top: 18%;
-  left: 50%;
-  transform: translateX(-50%);
-  font: 800 clamp(80px, 22vw, 360px) var(--font-display);
-  letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.08);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
 }
 
 .hero-inner {
   position: relative;
   z-index: 2;
-  padding-bottom: clamp(24px, 4vw, 48px);
-  padding-top: clamp(112px, 16vh, 150px);
+  padding: 0 var(--pad);
+  text-align: center;
 }
 
 .hero h1 {
-  font-size: clamp(52px, min(7.4vw, 13.2vh), 136px);
-  line-height: 0.96;
-  margin: 0 0 clamp(22px, 2.6vw, 34px);
+  margin: 0;
+  font-size: clamp(48px, min(8.4vw, 12.5vh), 132px);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
 }
 
-/* One visual line per entry in HEADLINE_LINES (desktop/tablet). */
 .hero h1 .hero-line {
   display: block;
-  width: fit-content;
-  white-space: nowrap;
 }
 
 .hero h1 .word-wrap {
@@ -506,19 +460,128 @@ input {
   will-change: transform;
 }
 
-.hero-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 28px;
-  flex-wrap: wrap;
+.hero-accent {
+  color: var(--y);
 }
 
-.hero-row p {
-  max-width: 31em;
-  font-size: clamp(16px, 1.5vw, 20px);
-  line-height: 1.55;
+/* 3D carousel: square cards travel on a shallow curve; the centred card is the
+   largest. Positions are written per frame by HeroShowcase (transform/opacity). */
+.hero-carousel {
+  --card: clamp(200px, min(27vw, 33vh), 420px);
+  position: relative;
+  width: 100%;
+  height: var(--card);
+  margin-block: clamp(4px, 1vh, 12px);
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 40px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.hero-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.hero-carousel:focus-visible {
+  outline: 2px solid var(--y);
+  outline-offset: 6px;
+}
+
+.hero-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card);
+  height: var(--card);
+  margin: 0 0 0 calc(var(--card) / -2);
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Clean square frame: no rounding, no labels. */
+.hero-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  background: #1b1b17;
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.85);
+}
+
+/* Fine square edge so the frame reads even around letterboxed video. */
+.hero-card-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid rgba(234, 234, 220, 0.14);
+  pointer-events: none;
+}
+
+/* Videos are shown whole: original aspect ratio, letterboxed inside the square. */
+.hero-card-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #1b1b17;
+  pointer-events: none;
+}
+
+/* Side cards dim as they move away from the centre (opacity set per frame). */
+.hero-card-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--k);
+  opacity: var(--veil, 0);
+  pointer-events: none;
+}
+
+.hero-card .media-play {
+  z-index: 3;
+}
+
+/* Creatives: square images, so they fill the frame without cropping. The
+   incoming creative fades in while settling from a slight zoom. */
+.hero-card .media-creative {
+  object-fit: cover;
+  pointer-events: none;
+  transform: scale(1.06);
+  transition:
+    opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-card .media-creative.is-front {
+  transform: scale(1);
+}
+
+.hero-foot {
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 2.4vh, 26px);
+}
+
+.hero-copy {
+  max-width: 34em;
+  margin: 0 auto;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.5;
   color: #cfcfc2;
+  text-wrap: balance;
 }
 
 /* Keep each service name on one line so the list scans cleanly. */
@@ -528,34 +591,17 @@ input {
   font-weight: 400;
 }
 
+.hero .hero-cta-group {
+  justify-content: center;
+  margin-top: 0;
+}
+
+/* Shared CTA row (also used by the Final CTA). */
 .hero-cta-group {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   margin-top: 26px;
-}
-
-.hero-stats {
-  display: flex;
-  gap: clamp(20px, 4vw, 56px);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  margin-top: clamp(28px, 4vw, 50px);
-  padding-top: 22px;
-  flex-wrap: wrap;
-}
-
-.hero-stat b {
-  font: 800 clamp(28px, 4vw, 56px) var(--font-display);
-  letter-spacing: -0.04em;
-  display: block;
-  color: var(--y);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero-stat span {
-  font-size: 13px;
-  color: #b0b0a3;
 }
 
 /* Marquee */
@@ -628,7 +674,7 @@ input {
 }
 
 .stack-list {
-  margin-top: clamp(40px, 6vw, 80px);
+  margin-top: var(--head-gap);
 }
 
 .stack-card {
@@ -888,7 +934,7 @@ input {
   grid-template-areas:
     'inputs results'
     'inputs actions';
-  margin-top: clamp(32px, 4.5vw, 56px);
+  margin-top: var(--head-gap);
   background: var(--k);
   color: var(--w);
   border-radius: var(--radius-card);
@@ -1193,7 +1239,7 @@ input {
 }
 
 .work-list {
-  margin-top: clamp(36px, 5vw, 70px);
+  margin-top: var(--head-gap);
 }
 
 .case-row {
@@ -1412,7 +1458,7 @@ input {
 
 .journey {
   position: relative;
-  margin-top: clamp(24px, 4vw, 48px);
+  margin-top: var(--head-gap);
 }
 
 .journey-svg {
@@ -1491,7 +1537,7 @@ input {
   --title: clamp(34px, 4.2cqw, 66px);
   container-type: inline-size;
   max-width: 1600px;
-  margin: clamp(24px, 4vw, 48px) auto clamp(48px, 7cqw, 110px);
+  margin: var(--head-gap) auto clamp(48px, 7cqw, 110px);
   aspect-ratio: 1000 / 1480;
 }
 
@@ -1668,7 +1714,7 @@ input {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 16px;
-  margin-top: clamp(36px, 5vw, 64px);
+  margin-top: var(--head-gap);
   align-items: stretch;
 }
 
@@ -1965,11 +2011,12 @@ input {
   color: var(--y);
 }
 
-.booking-status-card code {
-  font-size: 12px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.1);
+.booking-status-send {
+  justify-self: start;
+  margin-top: 4px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .booking-panel-form .disclaimer-note {
@@ -1990,7 +2037,8 @@ input {
   gap: 16px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  margin-top: 50px;
+  scroll-padding-inline: var(--pad);
+  margin-top: var(--head-gap);
   padding: 0 var(--pad) 10px;
   scrollbar-width: none;
 }
@@ -2038,16 +2086,11 @@ input {
 }
 
 /* Fit & FAQ */
-.faq-section {
-  /* `.section`'s padding shorthand resets `.pad`'s inline padding; restore it here. */
-  padding-inline: var(--pad);
-}
-
 .fit-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin: clamp(36px, 4.5vw, 56px) 0 clamp(64px, 8vw, 110px);
+  margin: var(--head-gap) 0 clamp(64px, 8vw, 110px);
 }
 
 .fit-card {
@@ -2114,106 +2157,217 @@ input {
   color: var(--iv);
 }
 
-.faq-list {
-  border-bottom: 1px solid rgba(5, 5, 4, 0.18);
-}
-
-.faq-item {
-  border-top: 1px solid rgba(5, 5, 4, 0.18);
-}
-
-.faq-trigger {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding: clamp(22px, 2.4vw, 30px) 0;
-  background: none;
-  border: none;
-  text-align: left;
-  font: 700 clamp(20px, 2.4vw, 32px) / 1.15 var(--font-display);
-  letter-spacing: -0.02em;
-  color: var(--k);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.faq-trigger:hover {
-  color: var(--ch);
-}
-
-/* Plus that turns into a minus inside a circle. */
-.faq-icon {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(5, 5, 4, 0.25);
-  transition: background 0.3s ease, border-color 0.3s ease, transform 0.4s var(--ease-cinematic);
-}
-
-.faq-icon::before,
-.faq-icon::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 14px;
-  height: 1.5px;
-  margin: -0.75px 0 0 -7px;
-  background: var(--k);
-  transition: transform 0.4s var(--ease-cinematic);
-}
-
-.faq-icon::after {
-  transform: rotate(90deg);
-}
-
-.faq-trigger:hover .faq-icon {
-  border-color: var(--k);
-}
-
-.faq-item.open .faq-icon {
-  background: var(--y);
-  border-color: var(--y);
-}
-
-.faq-item.open .faq-icon::after {
-  transform: rotate(0deg);
-}
-
-.faq-panel {
+/* FAQ — conversation. Questions are the visitor's messages (tail bottom-left);
+   replies come from Vytalis Media (tail bottom-right) beside the VM avatar. */
+.faq-chat {
   display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s var(--ease-cinematic);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
 }
 
-.faq-item.open .faq-panel {
-  grid-template-rows: 1fr;
+.faq-chat-intro {
+  position: sticky;
+  top: 120px;
 }
 
-.faq-panel-inner {
-  min-height: 0;
-  overflow: hidden;
+.faq-chat-intro h3 {
+  font-size: clamp(28px, 2.8vw, 38px);
 }
 
-.faq-panel p {
-  max-width: 72ch;
-  padding: 0 64px clamp(24px, 2.6vw, 32px) 0;
+.faq-chat-intro p {
+  margin-top: 14px;
+  max-width: 30ch;
   color: var(--ch);
   font-size: clamp(16px, 1.25vw, 18px);
-  line-height: 1.6;
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 0.35s ease, transform 0.45s var(--ease-cinematic);
+  line-height: 1.5;
 }
 
-.faq-item.open .faq-panel p {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.08s;
+.faq-chat-intro a {
+  color: var(--k);
+  text-decoration: underline;
+  text-decoration-color: var(--or);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  transition: color 0.25s ease;
+}
+
+.faq-chat-intro a:hover {
+  color: var(--or);
+}
+
+.faq-thread {
+  display: grid;
+  gap: 12px;
+}
+
+.faq-turn {
+  display: grid;
+}
+
+.faq-question {
+  justify-self: start;
+  width: 100%;
+  padding: 18px 26px;
+  border: 1px solid transparent;
+  border-radius: 26px 26px 26px 6px;
+  background: var(--w);
+  color: var(--k);
+  text-align: left;
+  font: 500 clamp(16px, 1.3vw, 19px) / 1.35 var(--font-body);
+  cursor: pointer;
+  transition:
+    width 0.55s var(--ease-cinematic),
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.faq-question:hover {
+  background: var(--surface-light-muted);
+  box-shadow: inset 0 0 0 1px rgba(5, 5, 4, 0.08);
+}
+
+.faq-turn.is-active .faq-question {
+  width: 62%;
+  border-color: var(--or);
+  background: var(--w);
+  box-shadow: none;
+  cursor: default;
+}
+
+.faq-question:focus-visible {
+  outline: 2px solid var(--k);
+  outline-offset: 3px;
+}
+
+/* Reply: height is set from JS so the thread grows smoothly. */
+.faq-reply {
+  overflow: hidden;
+  transition: height 0.5s var(--ease-cinematic);
+}
+
+.faq-reply-inner {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 0 6px;
+  transform-origin: 100% 100%;
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--ease-cinematic);
+}
+
+.faq-turn:not(.is-active) .faq-reply-inner {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.faq-bubble {
+  max-width: min(78%, 62ch);
+  padding: 18px 24px;
+  border-radius: 24px 24px 6px 24px;
+  background: var(--k);
+  color: var(--iv);
+  transform-origin: 100% 100%;
+  animation: faq-bubble-in 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) both;
+}
+
+.faq-bubble p {
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.6;
+  animation: faq-text-in 0.45s var(--ease-cinematic) 0.12s both;
+}
+
+.faq-bubble p + p {
+  margin-top: 0.8em;
+}
+
+.faq-bubble.is-typing {
+  padding: 16px 20px;
+}
+
+.faq-typing {
+  display: flex;
+  gap: 5px;
+  height: 10px;
+  align-items: center;
+}
+
+.faq-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--iv);
+  opacity: 0.35;
+  animation: faq-typing-dot 1s ease-in-out infinite;
+}
+
+.faq-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.faq-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.faq-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--y);
+  box-shadow: 0 0 0 2px var(--iv);
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 0.08s;
+}
+
+.faq-turn.is-active .faq-avatar {
+  transform: scale(1);
+}
+
+.faq-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes faq-bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes faq-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes faq-typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
 }
 
 /* Final CTA */

@@ -5,7 +5,8 @@ import Button from './Button';
 import MobileMenu from './MobileMenu';
 
 /**
- * Fixed site header with scroll backdrop, active section tracking, and mobile drawer toggle.
+ * Fixed floating pill navigation (brand · links · CTA) with active section
+ * tracking and the mobile drawer toggle.
  */
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -49,45 +50,47 @@ export default function Navbar() {
   return (
     <>
       <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
-        <a className="brand" href="#top" aria-label="Vytalis Media home">
-          <img
-            src={logoImg}
-            alt="Vytalis Media logo"
-            className="brand-mark"
-            width="40"
-            height="40"
-          />
-          <span>Vytalis Media</span>
-        </a>
+        <div className="nav-shell">
+          <a className="brand" href="#top" aria-label="Vytalis Media home">
+            <img
+              src={logoImg}
+              alt="Vytalis Media logo"
+              className="brand-mark"
+              width="40"
+              height="40"
+            />
+            <span>Vytalis Media</span>
+          </a>
 
-        <nav className="nav-links" aria-label="Primary navigation">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.id}
-              href={link.href}
-              className={activeSection === link.id ? 'active' : undefined}
-              aria-current={activeSection === link.id ? 'location' : undefined}
+          <nav className="nav-links" aria-label="Primary navigation">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={link.href}
+                className={activeSection === link.id ? 'active' : undefined}
+                aria-current={activeSection === link.id ? 'location' : undefined}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="header-actions">
+            <Button variant="y" href="#book">
+              Book a strategy call →
+            </Button>
+            <button
+              type="button"
+              className={`menu-toggle${menuOpen ? ' open' : ''}`}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMenuOpen((prev) => !prev)}
             >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="header-actions">
-          <Button variant="y" href="#book">
-            Book a strategy call →
-          </Button>
-          <button
-            type="button"
-            className={`menu-toggle${menuOpen ? ' open' : ''}`}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            <span />
-            <span />
-          </button>
+              <span />
+              <span />
+            </button>
+          </div>
         </div>
       </header>
 

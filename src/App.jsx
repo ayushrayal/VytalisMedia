@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useScrollAnimations } from './components/animations/useScrollAnimations';
+import { useSmoothScroll } from './components/animations/useSmoothScroll';
 import CustomCursor from './components/common/CustomCursor';
 import Navbar from './components/common/Navbar';
 import Preloader from './components/common/Preloader';
@@ -26,6 +27,7 @@ export default function App() {
     setHeroReady(true);
   }, []);
 
+  useSmoothScroll();
   useScrollAnimations(appRef);
 
   return (

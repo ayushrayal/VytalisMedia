@@ -7,6 +7,19 @@ import {
 import Button from '../common/Button';
 import SectionHeading from '../common/SectionHeading';
 
+/** Pre-filled email carrying the visitor's booking request. */
+function requestMailto(request) {
+  const lines = [
+    `Name: ${request.name}`,
+    `Email: ${request.email}`,
+    request.websiteUrl ? `Website: ${request.websiteUrl}` : null,
+    `Goal: ${request.goal}`,
+    `Preferred time: ${request.date} at ${request.slot}, ${BOOKING_PROVIDER_CONFIG.timezone}`,
+  ].filter(Boolean);
+  const subject = `Strategy call request: ${request.name}`;
+  return `mailto:hello@vytalismedia.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 /**
  * Interactive discovery & scheduling interface: goal → recommended scope, then a
  * preferred slot and contact details. Prepared for Calendly / Cal.com integration;
@@ -95,7 +108,7 @@ export default function Booking() {
       <SectionHeading
         eyebrow="Start here"
         title="Find your fix."
-        emphasis="Book in 20 seconds."
+        emphasis="Then book a call."
       />
 
       <div className="booking-grid rv" data-sticky-cta-hide>
@@ -239,28 +252,26 @@ export default function Booking() {
           ) : null}
 
           <Button variant="k" type="submit" className="booking-submit">
-            Preview booking summary →
+            Review my request
           </Button>
 
           {submittedRequest ? (
             <div className="booking-status-card" role="status" aria-live="polite">
-              <strong>Booking interface awaiting scheduler integration</strong>
+              <strong>Your request</strong>
               <span>
-                Captured preferences for {submittedRequest.name} ({submittedRequest.email}):{' '}
-                {submittedRequest.date} at {submittedRequest.slot} ({BOOKING_PROVIDER_CONFIG.timezone})
-                {' · '}Focus: {submittedRequest.goal}.
+                {submittedRequest.date} at {submittedRequest.slot}, {BOOKING_PROVIDER_CONFIG.timezone}.
+                Focused on {submittedRequest.goal.toLowerCase()}.
               </span>
               <span>
-                No calendar invite has been sent automatically. Connect Calendly or Cal.com in{' '}
-                <code>src/data/booking.js</code> to enable live scheduling, or write directly to{' '}
-                <a href="mailto:hello@vytalismedia.com">hello@vytalismedia.com</a>.
+                Nothing has been sent yet. Email it to us and we’ll confirm the slot with you.
               </span>
+              <a className="booking-status-send" href={requestMailto(submittedRequest)}>
+                Email this request to hello@vytalismedia.com
+              </a>
             </div>
           ) : null}
 
-          <p className="disclaimer-note">
-            Scheduling interface ready for Calendly / Cal.com integration ({BOOKING_PROVIDER_CONFIG.timezone}).
-          </p>
+          <p className="disclaimer-note">Times are shown in {BOOKING_PROVIDER_CONFIG.timezone}.</p>
         </form>
       </div>
     </section>

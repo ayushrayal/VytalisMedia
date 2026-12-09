@@ -18,6 +18,7 @@ export default function Testimonials() {
 
       <div
         className="testimonials-track"
+        data-lenis-prevent-horizontal
         role="region"
         aria-label="Client testimonials"
       >
