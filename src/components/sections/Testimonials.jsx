@@ -2,15 +2,13 @@ import { SHOW_SAMPLE_TESTIMONIALS, TESTIMONIALS } from '../../data/testimonials'
 import SectionHeading from '../common/SectionHeading';
 import StaggerTestimonials from '../common/StaggerTestimonials';
 
-// Approved quotes always; sample quotes only where SHOW_SAMPLE_TESTIMONIALS
-// allows (development), never in a production build.
+// Approved quotes always; sample quotes when SHOW_SAMPLE_TESTIMONIALS is enabled.
 const VISIBLE = TESTIMONIALS.filter(
   (item) => item.approved || (item.sample && SHOW_SAMPLE_TESTIMONIALS)
 );
 
 /**
- * Client testimonials as staggered cards. Hidden entirely when there is
- * nothing to show (no approved quotes in a production build).
+ * Client testimonials as staggered cards. Hidden only if no entries are enabled.
  */
 export default function Testimonials() {
   if (!VISIBLE.length) return null;

@@ -19,11 +19,11 @@
  */
 
 /**
- * Sample entries are shown in development (npm run dev) so the layout can be
- * reviewed, and are filtered out of production builds so invented reviews
- * never reach the live site.
+ * Controls whether sample entries render alongside approved testimonials.
+ * Enabled for both development and production builds until approved client
+ * quotes are added to `APPROVED_TESTIMONIALS`.
  */
-export const SHOW_SAMPLE_TESTIMONIALS = import.meta.env.DEV;
+export const SHOW_SAMPLE_TESTIMONIALS = true;
 
 // ---------------------------------------------------------------------------
 // SAMPLE CONTENT — fictional people and placeholder companies, for layout only.
