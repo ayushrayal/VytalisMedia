@@ -1,16 +1,24 @@
+import jsbWellnessVideo from '../assets/media/hero/hero-jsb-wellness.mp4';
+import tpcVideo from '../assets/media/hero/hero-tpc.mp4';
+import zionVideo from '../assets/media/hero/hero-zion.mp4';
 import jsbWellnessPoster from '../assets/media/posters/hero-jsb-wellness.webp';
 import tpcPoster from '../assets/media/posters/hero-tpc.webp';
 import zionPoster from '../assets/media/posters/hero-zion.webp';
 import ugcPoster from '../assets/media/posters/showcase-video.webp';
-import { CREATIVES } from './media';
+import { CREATIVES, SHOWCASE_VIDEO } from './media';
 
 /**
  * Hero tilted gallery: real client work only.
  *
- * Each entry: { src, alt, position? }. Tiles are square, so `position`
- * (CSS object-position) picks which part of a non-square image stays in frame;
- * images are never stretched. Videos appear as their poster frame (a clean
- * frame from the recording). Add, remove or reorder entries freely.
+ * Images: { src, alt, position? }
+ * Videos: { type: 'video', src, poster, startAt?, position?, alt }
+ *
+ * Tiles are square, so `position` (CSS object-position) picks which part of a
+ * non-square image or video stays in frame; nothing is ever stretched. Videos
+ * play muted inside the curved tiles; `startAt` (seconds) skips the
+ * page-loading frames at the start of the recordings and is where the loop
+ * restarts; `poster` (that same frame) shows until the video is ready and stays
+ * if it fails to load. Add, remove or reorder entries freely.
  */
 const glob = (modules) =>
   Object.keys(modules)
@@ -48,12 +56,40 @@ const withAlt = (items, altMap) =>
 const OODLE_CREATIVES = withAlt(glob(oodleModules), OODLE_ALT);
 const HERO_CREATIVES = withAlt(glob(heroModules), HERO_ALT);
 
-/** Video stills (poster frames of the client recordings). */
-const VIDEO_STILLS = [
-  { src: jsbWellnessPoster, alt: 'JSB Wellness website', position: '30% 50%' },
-  { src: tpcPoster, alt: 'The Pain Company website', position: '50% 50%' },
-  { src: ugcPoster, alt: 'UGC video for The Pain Company', position: '50% 20%' },
-  { src: zionPoster, alt: 'ZION website', position: '50% 50%' },
+/** Client videos: the website recordings and the UGC video. */
+const VIDEOS = [
+  {
+    type: 'video',
+    src: jsbWellnessVideo,
+    poster: jsbWellnessPoster,
+    startAt: 4.4,
+    position: '30% 50%',
+    alt: 'JSB Wellness website recording',
+  },
+  {
+    type: 'video',
+    src: tpcVideo,
+    poster: tpcPoster,
+    startAt: 6.4,
+    position: '50% 50%',
+    alt: 'The Pain Company website recording',
+  },
+  {
+    type: 'video',
+    src: SHOWCASE_VIDEO,
+    poster: ugcPoster,
+    startAt: 0,
+    position: '50% 20%',
+    alt: 'UGC video for The Pain Company',
+  },
+  {
+    type: 'video',
+    src: zionVideo,
+    poster: zionPoster,
+    startAt: 8.6,
+    position: '50% 50%',
+    alt: 'ZION website recording',
+  },
 ];
 
 /** Interleaves the lists so brands and formats keep alternating. */
@@ -68,4 +104,4 @@ function interleave(...lists) {
   return out;
 }
 
-export const HERO_GALLERY = interleave(OODLE_CREATIVES, VIDEO_STILLS, HERO_CREATIVES, CREATIVES);
+export const HERO_GALLERY = interleave(OODLE_CREATIVES, VIDEOS, HERO_CREATIVES, CREATIVES);

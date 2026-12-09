@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
 import logoImg from '../../assets/images/logo.png';
 import { NAV_LINKS, NAV_SECTION_IDS } from '../../data/navigation';
+import { useSmartNavbar } from '../../hooks/useSmartNavbar';
 import Button from './Button';
 import MobileMenu from './MobileMenu';
 
 /**
  * Fixed floating pill navigation (brand · links · CTA) with active section
- * tracking and the mobile drawer toggle.
+ * tracking and the mobile drawer toggle. Hides while scrolling down, returns
+ * on scroll up, and tucks away after 5 s idle (see useSmartNavbar).
  */
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const { hidden, headerProps } = useSmartNavbar({ locked: menuOpen });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -49,7 +52,10 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
+      <header
+        className={`site-header${scrolled ? ' scrolled' : ''}${hidden ? ' is-hidden' : ''}`}
+        {...headerProps}
+      >
         <div className="nav-shell">
           <a className="brand" href="#top" aria-label="Vytalis Media home">
             <img

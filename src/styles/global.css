@@ -191,52 +191,35 @@ input {
   pointer-events: none;
 }
 
-/* Preloader */
+/* Preloader — VM monogram draw intro */
 .preloader {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--k);
   display: grid;
   place-items: center;
-  will-change: transform;
-}
-
-.preloader-inner {
-  text-align: center;
+  background: var(--k);
+  overscroll-behavior: contain;
+  touch-action: none;
 }
 
 .preloader-logo {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 24px;
-  border-radius: 18px;
-  object-fit: cover;
-  display: block;
-  animation: preloaderPop 1.2s ease infinite alternate;
-}
-
-.preloader-count {
-  font: 800 clamp(60px, 12vw, 150px) var(--font-display);
+  width: clamp(132px, 34vw, 240px);
   color: var(--y);
-  letter-spacing: -0.05em;
+  will-change: transform, opacity;
+}
+
+.preloader-logo svg {
   display: block;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.preloader-label {
-  color: var(--ink-muted-light);
-  letter-spacing: 0.2em;
-  font-size: 12px;
-  display: inline-block;
-  margin-top: 8px;
-}
-
-@keyframes preloaderPop {
-  to {
-    transform: scale(1.12) rotate(-4deg);
-  }
+/* Strokes start undrawn even before the timeline runs: no flash of the full logo. */
+.preloader-logo path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
 
 /* Navbar & Mobile Menu */
@@ -249,6 +232,16 @@ input {
   z-index: 50;
   padding: 14px var(--pad);
   pointer-events: none;
+  transform: translateY(0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Smart auto-hide: slides fully out (including its shadow), never reflows. */
+.site-header.is-hidden {
+  transform: translateY(calc(-100% - 28px));
+  transition-duration: 0.36s;
+  transition-timing-function: cubic-bezier(0.55, 0, 0.45, 1);
 }
 
 .nav-shell {
@@ -505,6 +498,25 @@ input {
   max-width: none;
   object-fit: cover;
   user-select: none;
+}
+
+/* Video frames painted over the poster once the video is ready. */
+.tgh-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.tgh-video[data-shown='true'] {
+  opacity: 1;
+}
+
+.tgh-tile[data-video='false'] .tgh-video {
+  display: none;
 }
 
 .hero-copy {
@@ -1525,8 +1537,8 @@ input {
 .contact-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: clamp(32px, 5vw, 88px);
-  padding: clamp(28px, 5vw, 80px);
+  gap: clamp(32px, 5vw, 80px);
+  padding: clamp(28px, 4.4vw, 64px);
   border-radius: var(--radius-card);
   background: var(--k);
   color: var(--w);
@@ -1537,6 +1549,17 @@ input {
   flex-direction: column;
 }
 
+/* Desktop: heading at the top, contact icons at the bottom, so the left
+   column balances the form beside it. */
+@media (min-width: 1024px) {
+  .contact-intro > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+}
+
 .contact-title {
   font-size: clamp(52px, 7vw, 112px);
   line-height: 0.95;
@@ -1545,6 +1568,7 @@ input {
 
 .contact-title em {
   display: block;
+  white-space: nowrap;
 }
 
 .contact-reach {
@@ -1587,7 +1611,7 @@ input {
 /* White card holding the form, the scheduler or the confirmation. */
 .contact-card {
   align-self: start;
-  padding: clamp(24px, 3.2vw, 48px);
+  padding: clamp(24px, 2.8vw, 40px);
   border-radius: var(--radius-md);
   background: var(--w);
   color: var(--k);
@@ -1604,13 +1628,13 @@ input {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 28px;
-  margin-top: clamp(20px, 2.4vw, 32px);
+  margin-top: clamp(12px, 1.6vw, 20px);
 }
 
 .contact-field {
   display: flex;
   flex-direction: column;
-  padding-top: 18px;
+  padding-top: 14px;
 }
 
 .contact-field.is-wide {
@@ -1635,7 +1659,7 @@ input {
 .contact-field textarea,
 .select-menu-trigger {
   width: 100%;
-  padding: 10px 0 12px;
+  padding: 8px 0 10px;
   border: 0;
   border-bottom: 1px solid rgba(5, 5, 4, 0.2);
   border-radius: 0;
@@ -1647,7 +1671,7 @@ input {
 
 .contact-field textarea {
   resize: vertical;
-  min-height: 52px;
+  min-height: 44px;
 }
 
 .contact-field input::placeholder,
@@ -1801,8 +1825,8 @@ input {
 
 .contact-actions {
   display: grid;
-  gap: 12px;
-  margin-top: 28px;
+  gap: 10px;
+  margin-top: 24px;
 }
 
 .contact-submit {
@@ -1811,8 +1835,8 @@ input {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 58px;
-  margin-top: 28px;
+  min-height: 54px;
+  margin-top: 24px;
   border: 0;
   border-radius: 99px;
   background: var(--k);

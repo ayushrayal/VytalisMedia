@@ -43,7 +43,6 @@
     display: none;
   }
 
-  .contact-panel,
   .fit-grid {
     grid-template-columns: 1fr;
   }
@@ -275,17 +274,6 @@
     grid-column: 1 / -1;
   }
 
-  .contact-panel {
-    padding: 28px 20px 20px;
-  }
-
-  .contact-card {
-    padding: 24px 20px 28px;
-  }
-
-  .contact-fields {
-    grid-template-columns: 1fr;
-  }
 
   .faq-question {
     padding: 15px 20px;
@@ -433,3 +421,124 @@
   }
 }
 
+/* Contact — tablet (768–1023px): one column, heading and icons share a row. */
+@media (max-width: 1023px) {
+  .contact-panel {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 32px;
+  }
+
+  .contact-intro > div {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .contact-title {
+    font-size: clamp(44px, 8vw, 72px);
+  }
+
+  .contact-reach {
+    margin-top: 0;
+  }
+
+  .contact-card {
+    padding: 28px;
+  }
+}
+
+/* Contact — phones (320–767px): compact rhythm, single-column fields. */
+@media (max-width: 767px) {
+  .contact-panel {
+    gap: 20px;
+    padding: 24px 16px 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .contact-title {
+    font-size: clamp(40px, 12vw, 54px);
+  }
+
+  /* Heading on its own lines, icons right under it. */
+  .contact-intro > div {
+    display: block;
+  }
+
+  .contact-reach {
+    margin-top: 16px;
+  }
+
+  .contact-socials {
+    gap: 8px;
+  }
+
+  .contact-socials a {
+    width: 44px;
+    height: 44px;
+  }
+
+  .contact-socials svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .contact-card {
+    padding: 20px 18px 20px;
+    border-radius: var(--radius-sm);
+  }
+
+  .contact-card-title {
+    font-size: 21px;
+  }
+
+  .contact-fields {
+    grid-template-columns: 1fr;
+    margin-top: 6px;
+  }
+
+  .contact-field {
+    padding-top: 12px;
+  }
+
+  .contact-field label {
+    font-size: 12px;
+  }
+
+  .contact-field input,
+  .contact-field textarea,
+  .select-menu-trigger {
+    padding: 8px 0 9px;
+  }
+
+  .contact-field textarea {
+    min-height: 0;
+  }
+
+  .contact-error {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  .contact-submit {
+    min-height: 50px;
+    margin-top: 20px;
+    font-size: 16px;
+  }
+
+  .contact-actions {
+    margin-top: 20px;
+  }
+
+  .contact-alert {
+    margin-top: 14px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .select-menu-option {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+}

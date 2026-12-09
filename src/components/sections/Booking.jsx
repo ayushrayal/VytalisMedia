@@ -332,7 +332,7 @@ export default function Booking() {
                 <Field id="contact-details" label="Project details" optional wide>
                   <textarea
                     id="contact-details"
-                    rows={3}
+                    rows={2}
                     placeholder="Current ad spend, what you sell, what’s not working…"
                     value={values.details}
                     onChange={set('details')}
