@@ -44,13 +44,8 @@
   }
 
   .booking-grid,
-  .fit-grid,
-  .testimonials-layout {
+  .fit-grid {
     grid-template-columns: 1fr;
-  }
-
-  .testimonial-stack {
-    margin-top: 12px;
   }
 
   .faq-chat {
@@ -404,6 +399,32 @@
 
   .footer-link::after {
     bottom: 8px;
+  }
+}
+
+/* Testimonials on phones: tighter card padding and a smaller cut corner. */
+@media (max-width: 639px) {
+  .stagger-card {
+    --cut: 36px;
+    padding: 24px;
+  }
+
+  /* One card in focus: neighbours stay as dim edges. */
+  .stagger-card:not(.is-center) {
+    opacity: 0.4;
+  }
+
+  .stagger-quote p {
+    font-size: 16px;
+  }
+
+  .stagger-by {
+    font-size: 15px;
+  }
+
+  .stagger-btn {
+    width: 52px;
+    height: 52px;
   }
 }
 

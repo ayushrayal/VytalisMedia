@@ -1,0 +1,200 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
+/**
+ * Staggered testimonial cards, adapted from "Stagger Testimonials" by
+ * Vaibhav Kumar Singh (21st.dev/@vaib215) to plain CSS + React state.
+ *
+ * Cards sit side by side around a lifted centre card; neighbours tilt in
+ * alternating directions. Clicking a card, the arrow buttons, ←/→ keys or a
+ * horizontal swipe rotate the deck; the card that wraps round re-enters at the
+ * far edge. No continuous animation runs: cards only move when asked to.
+ */
+
+// Card geometry per breakpoint. `spread` = horizontal distance between card
+// centres as a fraction of card width; `lift` raises the active card.
+const LAYOUTS = {
+  desktop: { width: 365, height: 365, spread: 1 / 1.5, lift: 65, tilt: 2.5, stage: 600 },
+  tablet: { width: 320, height: 340, spread: 1 / 1.45, lift: 50, tilt: 2, stage: 560 },
+  // Phones: one card in focus, neighbours only peek in from the edges.
+  mobile: { width: 290, height: 370, spread: 1 / 1.08, lift: 30, tilt: 1.5, stage: 520 },
+};
+
+const SWIPE_PX = 50;
+
+function useLayout() {
+  const pick = () => {
+    if (typeof window === 'undefined') return LAYOUTS.desktop;
+    if (window.matchMedia('(min-width: 1024px)').matches) return LAYOUTS.desktop;
+    if (window.matchMedia('(min-width: 640px)').matches) return LAYOUTS.tablet;
+    return LAYOUTS.mobile;
+  };
+  const [layout, setLayout] = useState(pick);
+  useEffect(() => {
+    const update = () => setLayout(pick());
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  return layout;
+}
+
+const initialsOf = (name) =>
+  name
+    .replace(/[^\p{L}\s]/gu, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
+function Avatar({ name, image }) {
+  if (image) {
+    return <img className="stagger-avatar" src={image} alt="" width="48" height="56" loading="lazy" />;
+  }
+  return (
+    <span className="stagger-avatar is-initials" aria-hidden="true">
+      {initialsOf(name)}
+    </span>
+  );
+}
+
+function TestimonialCard({ item, position, layout, onSelect }) {
+  const isCenter = position === 0;
+  const odd = position % 2 !== 0;
+  const x = layout.width * layout.spread * position;
+  const y = isCenter ? -layout.lift : odd ? 15 : -15;
+  const rotate = isCenter ? 0 : odd ? layout.tilt : -layout.tilt;
+  const attribution = [item.role, item.company].filter(Boolean).join(', ');
+
+  return (
+    <figure
+      className={`stagger-card${isCenter ? ' is-center' : ''}`}
+      style={{
+        width: layout.width,
+        height: layout.height,
+        transform: `translate(-50%, -50%) translateX(${x}px) translateY(${y}px) rotate(${rotate}deg)`,
+        zIndex: isCenter ? 10 : 5 - Math.min(Math.abs(position), 4),
+      }}
+      aria-hidden={isCenter ? undefined : 'true'}
+      onClick={() => !isCenter && onSelect(position)}
+    >
+      <span className="stagger-corner-line" aria-hidden="true" />
+      <div className="stagger-card-head">
+        <Avatar name={item.name} image={item.image} />
+        {item.service ? <span className="stagger-service">{item.service}</span> : null}
+      </div>
+      <blockquote className="stagger-quote">
+        <p>“{item.quote}”</p>
+      </blockquote>
+      <figcaption className="stagger-by">
+        — {item.name}
+        {attribution ? `, ${attribution}` : ''}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Rotate the list so the first entry starts in the centre. */
+function arrange(items) {
+  const center = Math.floor(items.length / 2);
+  const list = items.map((item) => ({ ...item, key: item.id }));
+  return [...list.slice(list.length - center), ...list.slice(0, list.length - center)];
+}
+
+export default function StaggerTestimonials({ items, label = 'Client testimonials' }) {
+  const layout = useLayout();
+  const counter = useRef(0);
+  const [list, setList] = useState(() => arrange(items));
+  const swipe = useRef(null);
+
+  useEffect(() => {
+    setList(arrange(items));
+  }, [items]);
+
+  const centerIndex = Math.floor(list.length / 2);
+
+  // Rotate the deck: positive steps bring cards from the right into the centre.
+  const move = (steps) => {
+    if (!steps) return;
+    setList((prev) => {
+      const next = [...prev];
+      const relabel = (item) => {
+        counter.current += 1;
+        return { ...item, key: `${item.id}-${counter.current}` };
+      };
+      if (steps > 0) {
+        for (let i = 0; i < steps; i += 1) next.push(relabel(next.shift()));
+      } else {
+        for (let i = 0; i > steps; i -= 1) next.unshift(relabel(next.pop()));
+      }
+      return next;
+    });
+  };
+
+  const onPointerDown = (e) => {
+    swipe.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  };
+  const onPointerUp = (e) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(e.clientY - start.y)) {
+      e.preventDefault();
+      move(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const current = list[centerIndex];
+  if (!current) return null;
+
+  return (
+    <div
+      className="stagger"
+      style={{ height: layout.stage }}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={label}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          move(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          move(-1);
+        }
+      }}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => {
+        swipe.current = null;
+      }}
+    >
+      {list.map((item, index) => (
+        <TestimonialCard
+          key={item.key}
+          item={item}
+          position={index - centerIndex}
+          layout={layout}
+          onSelect={move}
+        />
+      ))}
+
+      <div className="stagger-nav">
+        <button type="button" className="stagger-btn" onClick={() => move(-1)} aria-label="Previous testimonial">
+          <ChevronLeft aria-hidden="true" />
+        </button>
+        <button type="button" className="stagger-btn" onClick={() => move(1)} aria-label="Next testimonial">
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {current.quote} — {current.name}
+        {current.role ? `, ${current.role}` : ''}
+        {current.company ? `, ${current.company}` : ''}
+      </p>
+    </div>
+  );
+}
