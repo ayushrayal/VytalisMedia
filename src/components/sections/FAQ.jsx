@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import logoImg from '../../assets/images/logo.png';
+import { CONTACT_EMAIL } from '../../config/contact';
 import { FAQS, FIT_GOOD, FIT_NOT } from '../../data/faqs';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import SectionHeading from '../common/SectionHeading';
@@ -137,7 +138,7 @@ export default function FAQ() {
           <h3>Common questions</h3>
           <p>
             Don’t see yours? Email{' '}
-            <a href="mailto:hello@vytalismedia.com">hello@vytalismedia.com</a>.
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
         </div>
 

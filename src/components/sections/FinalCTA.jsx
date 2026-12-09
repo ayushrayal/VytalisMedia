@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../../config/contact';
 import Button from '../common/Button';
 
 /**
@@ -16,9 +17,9 @@ export default function FinalCTA() {
         </Button>
         <Button
           variant="outline-dark"
-          href="mailto:hello@vytalismedia.com"
+          href={`mailto:${CONTACT_EMAIL}`}
         >
-          hello@vytalismedia.com
+          {CONTACT_EMAIL}
         </Button>
       </div>
     </section>

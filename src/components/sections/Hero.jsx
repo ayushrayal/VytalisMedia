@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { useGsap } from '../animations/useGsap';
-import Button from '../common/Button';
-import HeroShowcase from './HeroShowcase';
+import { HERO_GALLERY } from '../../data/heroMedia';
+import { useViewportTier } from '../../hooks/useViewportTier';
+import TiltedGridHero from '../common/TiltedGridHero';
 
 // Rendered as one sentence; each service is kept on a single line so the list
 // scans cleanly and never breaks mid-name.
@@ -18,13 +19,23 @@ const HEADLINE_LINES = [
   [{ text: 'to' }, { text: 'Execution.', accent: true }],
 ];
 
+// Gallery geometry per viewport tier: tile size (% of gallery height), edge
+// curve (degrees), edge fade (%), slices per tile and seconds per tile.
+const GALLERY_TIERS = {
+  wide: { tileHeight: 56, curve: 60, fade: 9, slices: 16, speed: 3.4 },
+  medium: { tileHeight: 54, curve: 56, fade: 8, slices: 14, speed: 3.2 },
+  compact: { tileHeight: 60, curve: 50, fade: 6, slices: 12, speed: 3 },
+};
+
 /**
- * Media-led hero: centred "From Vision to Execution." headline, a 3D carousel of
- * real client work (website recordings, UGC, ad creatives), the service line and CTAs.
+ * Hero: "From Vision to Execution.", a full-width tilted gallery of real client
+ * work curving round a cylinder (TiltedGridHero), then the service line.
  * Entrance is choreographed with GSAP once the preloader has finished.
  */
 export default function Hero({ isReady }) {
   const heroRef = useRef(null);
+  const tier = useViewportTier();
+  const gallery = GALLERY_TIERS[tier] ?? GALLERY_TIERS.wide;
 
   useGsap(
     heroRef,
@@ -33,7 +44,7 @@ export default function Hero({ isReady }) {
 
       mm.add('(prefers-reduced-motion: reduce)', () => {
         gsap.set('.hero-word', { yPercent: 0 });
-        gsap.set(['.hero-carousel', '.hero-copy', '.hero-cta-group'], { opacity: 1, y: 0 });
+        gsap.set(['.hero-gallery', '.hero-copy'], { opacity: 1, y: 0 });
       });
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -45,17 +56,12 @@ export default function Hero({ isReady }) {
             { yPercent: 0, duration: 0.95, stagger: 0.07, ease: 'power4.out' }
           )
           .fromTo(
-            '.hero-carousel',
-            { opacity: 0, y: 36 },
-            { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out', clearProps: 'transform' },
+            '.hero-gallery',
+            { opacity: 0 },
+            { opacity: 1, duration: 1.2, ease: 'power2.out' },
             '-=0.55'
           )
-          .fromTo(
-            ['.hero-copy', '.hero-cta-group'],
-            { opacity: 0, y: 18 },
-            { opacity: 1, y: 0, duration: 0.7, stagger: 0.1 },
-            '-=0.6'
-          );
+          .fromTo('.hero-copy', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7 }, '-=0.8');
       });
     },
     [isReady]
@@ -80,9 +86,22 @@ export default function Hero({ isReady }) {
         </h1>
       </div>
 
-      <HeroShowcase />
+      <div className="hero-gallery">
+        <TiltedGridHero
+          className="hero-gallery-stage"
+          images={HERO_GALLERY}
+          aspectRatio={1}
+          gap={8}
+          axis={50}
+          tileHeight={gallery.tileHeight}
+          curve={gallery.curve}
+          fade={gallery.fade}
+          slices={gallery.slices}
+          speed={gallery.speed}
+        />
+      </div>
 
-      <div className="hero-inner hero-foot">
+      <div className="hero-inner">
         <p className="hero-copy">
           {HERO_SERVICES.map((service, index) => {
             const isLast = index === HERO_SERVICES.length - 1;
@@ -95,14 +114,6 @@ export default function Hero({ isReady }) {
             );
           })}
         </p>
-        <div className="hero-cta-group">
-          <Button variant="y" href="#book">
-            Book a strategy call →
-          </Button>
-          <Button variant="g" href="#work">
-            View our work →
-          </Button>
-        </div>
       </div>
     </section>
   );

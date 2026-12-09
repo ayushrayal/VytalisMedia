@@ -43,7 +43,7 @@
     display: none;
   }
 
-  .booking-grid,
+  .contact-panel,
   .fit-grid {
     grid-template-columns: 1fr;
   }
@@ -219,34 +219,37 @@
   }
 }
 
-@media (max-width: 699px) {
-  /* Hero: controlled headline, swipeable carousel, stacked CTAs. */
+/* Tablets: size the hero gallery from the width instead of stretching it to
+   fill a tall portrait screen. */
+@media (max-width: 1023px) {
   .hero {
     min-height: 0;
-    justify-content: flex-start;
-    gap: 24px;
-    padding: 104px 0 56px;
+  }
+
+  .hero-gallery {
+    flex: none;
+    height: clamp(360px, 64vw, 580px);
+    min-height: 0;
+  }
+}
+
+@media (max-width: 699px) {
+  /* Hero: headline and service line, then a gallery sized to the phone's
+     width (no first-screen stretching, no empty space). */
+  .hero {
+    min-height: 0;
+    gap: 8px;
+    padding: 108px 0 24px;
   }
 
   .hero h1 {
     font-size: clamp(46px, 14vw, 66px);
   }
 
-  .hero-carousel {
-    --card: min(74vw, 330px);
-    perspective: 1100px;
-    mask-image: none;
-  }
-
-  .hero .hero-cta-group {
-    display: grid;
-    grid-template-columns: 1fr;
-    width: min(100%, 360px);
-    gap: 10px;
-  }
-
-  .hero .hero-cta-group .btn {
-    width: 100%;
+  .hero-gallery {
+    flex: none;
+    height: clamp(270px, 80vw, 360px);
+    min-height: 0;
   }
 }
 
@@ -272,20 +275,16 @@
     grid-column: 1 / -1;
   }
 
-  .booking-panel {
-    padding: 22px 18px;
+  .contact-panel {
+    padding: 28px 20px 20px;
   }
 
-  .booking-form-fields {
+  .contact-card {
+    padding: 24px 20px 28px;
+  }
+
+  .contact-fields {
     grid-template-columns: 1fr;
-  }
-
-  .pill-row.time-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .date-pill span {
-    font-size: 15px;
   }
 
   .faq-question {
@@ -351,6 +350,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Tilted gallery: keep each tile on its place on the curve, just still. */
+  .tgh-tile {
+    animation: var(--tgh-anim) !important;
+    animation-play-state: paused !important;
+  }
+
   html {
     scroll-behavior: auto;
   }

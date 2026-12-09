@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { MOBILE_NAV_LINKS } from '../../data/navigation';
+import { CONTACT_EMAIL } from '../../config/contact';
 
 /**
  * Full-screen circular clip-path mobile navigation drawer.
@@ -43,7 +44,7 @@ export default function MobileMenu({ isOpen, onClose, activeSection }) {
         </a>
       ))}
       <div className="mobile-menu-meta">
-        hello@vytalismedia.com · Performance Marketing &amp; Creative Studio
+        {CONTACT_EMAIL} · Performance Marketing &amp; Creative Studio
       </div>
     </nav>
   );

@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL, SOCIAL_LINKS } from '../config/contact';
+
 /**
  * Primary navigation. `id` matches the target section's DOM id so the
  * Navbar's IntersectionObserver can highlight the active link.
@@ -48,20 +50,8 @@ export const FOOTER_COLUMNS = {
     { label: 'Contact', href: '#book' },
   ],
   connect: [
-    {
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/company/vytalismedia/',
-      external: true,
-    },
-    {
-      label: 'Instagram (Handle pending)',
-      href: null,
-      external: false,
-    },
-    {
-      label: 'hello@vytalismedia.com',
-      href: 'mailto:hello@vytalismedia.com',
-      external: false,
-    },
+    { label: 'LinkedIn', href: SOCIAL_LINKS.linkedin, external: true },
+    { label: 'Instagram', href: SOCIAL_LINKS.instagram, external: true },
+    { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, external: false },
   ],
 };

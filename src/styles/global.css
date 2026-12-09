@@ -12,6 +12,21 @@ html {
   scroll-padding-top: 100px;
 }
 
+/* No default scrollbars anywhere: scrolling still works by wheel, trackpad,
+   touch and keyboard; the yellow progress bar at the top shows position. */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 body {
   background: var(--k);
   color: var(--w);
@@ -395,9 +410,9 @@ input {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: clamp(18px, 3vh, 40px);
-  padding: clamp(96px, 12vh, 128px) 0 clamp(32px, 5vh, 56px);
+  justify-content: flex-start;
+  gap: clamp(8px, 2vh, 24px);
+  padding: clamp(104px, 14vh, 140px) 0 clamp(16px, 3vh, 32px);
   background: var(--k);
   overflow: hidden;
 }
@@ -436,106 +451,60 @@ input {
   color: var(--y);
 }
 
-/* 3D carousel: square cards travel on a shallow curve; the centred card is the
-   largest. Positions are written per frame by HeroShowcase (transform/opacity). */
-.hero-carousel {
-  /* As wide as the viewport allows, but the whole hero still fits the first
-     screen (the headline, copy and CTAs take roughly 42vh + 140px). */
-  --card: clamp(220px, min(34vw, calc(58vh - 140px)), 540px);
+/* Tilted gallery (TiltedGridHero): fills the rest of the first screen. The
+   gallery itself sits absolutely inside, so it measures a definite height. */
+.hero-gallery {
   position: relative;
+  flex: 1 1 auto;
   width: 100%;
-  height: var(--card);
-  margin-block: clamp(4px, 1vh, 12px);
-  perspective: 1800px;
-  perspective-origin: 50% 50%;
+  min-height: clamp(300px, 46vh, 640px);
+}
+
+.tgh.hero-gallery-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.tgh {
+  position: relative;
   overflow: hidden;
-  overflow: clip;
-  overflow-clip-margin: 40px;
-  /* Cards bleed off both edges; soften the cut so it reads as depth, not a crop. */
-  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
-  touch-action: pan-y;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
 }
 
-.hero-carousel.is-dragging {
-  cursor: grabbing;
+.tgh-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
 }
 
-.hero-carousel:focus-visible {
-  outline: 2px solid var(--y);
-  outline-offset: 6px;
+.tgh-tile {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: var(--tgh-anim);
 }
 
-.hero-card {
+/* Off-screen: stop the work. */
+.tgh-tile[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+/* Square-edged slices: no frames, borders or shadows — just the work. */
+.tgh-slice {
   position: absolute;
   top: 0;
-  left: 50%;
-  width: var(--card);
-  height: var(--card);
-  margin: 0 0 0 calc(var(--card) / -2);
-  transform-origin: 50% 50%;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
+  overflow: hidden;
+  background: var(--surface-dark-card);
   backface-visibility: hidden;
 }
 
-/* Clean square: no rounding, borders, backing frames or labels. */
-.hero-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 0;
-}
-
-/* Media fills the square at its own proportions (never stretched). */
-.hero-card-media {
+.tgh-slice img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  top: 0;
   display: block;
-  pointer-events: none;
-}
-
-/* Side cards dim as they move away from the centre (opacity set per frame). */
-.hero-card-veil {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--k);
-  opacity: var(--veil, 0);
-  pointer-events: none;
-}
-
-.hero-card .media-play {
-  z-index: 3;
-}
-
-/* Creatives: square images, so they fill the frame without cropping. The
-   incoming creative fades in while settling from a slight zoom. */
-.hero-card .media-creative {
+  max-width: none;
   object-fit: cover;
-  pointer-events: none;
-  transform: scale(1.06);
-  transition:
-    opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hero-card .media-creative.is-front {
-  transform: scale(1);
-}
-
-.hero-foot {
-  display: grid;
-  justify-items: center;
-  gap: clamp(16px, 2.4vh, 26px);
+  user-select: none;
 }
 
 .hero-copy {
@@ -552,11 +521,6 @@ input {
   white-space: nowrap;
   color: var(--iv);
   font-weight: 400;
-}
-
-.hero .hero-cta-group {
-  justify-content: center;
-  margin-top: 0;
 }
 
 /* Shared CTA row (also used by the Final CTA). */
@@ -1079,20 +1043,6 @@ input {
   color: var(--or);
 }
 
-/* Shared small text styles (Booking) */
-.roi-kicker {
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: #b0b0a3;
-  display: block;
-}
-
-.disclaimer-note {
-  font-size: 12px;
-  opacity: 0.7;
-  margin-top: 16px;
-}
-
 /* Selected Work */
 .work-section {
   background: var(--k);
@@ -1566,339 +1516,411 @@ input {
   border-color: transparent transparent transparent var(--k);
 }
 
-/* Booking Section — consultation console */
-.booking-section {
-  background: var(--k);
-  /* `.section`'s padding shorthand resets `.pad`'s inline padding; restore it here. */
-  padding-inline: var(--pad);
+/* Contact & strategy call — black split panel on cream */
+.contact-section {
+  background: var(--iv);
+  padding-top: 0;
 }
 
-.booking-grid {
+.contact-panel {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 16px;
-  margin-top: var(--head-gap);
-  align-items: stretch;
-}
-
-.booking-panel {
-  position: relative;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(32px, 5vw, 88px);
+  padding: clamp(28px, 5vw, 80px);
   border-radius: var(--radius-card);
-  padding: clamp(24px, 3vw, 44px);
+  background: var(--k);
+  color: var(--w);
 }
 
-.booking-panel-goal {
-  background: var(--surface-dark-elevated);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--w);
+.contact-intro {
   display: flex;
   flex-direction: column;
 }
 
-.booking-panel-form {
-  background: var(--iv);
-  color: var(--k);
+.contact-title {
+  font-size: clamp(52px, 7vw, 112px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
 }
 
-.booking-step {
+.contact-title em {
   display: block;
-  margin-bottom: 14px;
-  font: 500 12px var(--font-body);
-  letter-spacing: 0.16em;
-  color: var(--y);
 }
 
-.booking-panel-form .booking-step {
-  color: var(--or);
+.contact-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+  margin-top: clamp(28px, 3.4vw, 48px);
 }
 
-.booking-heading {
-  display: block;
-  font-size: clamp(24px, 2.2vw, 32px);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-
-/* Goal options: radio rows */
-.goal-list {
-  display: grid;
+.contact-socials {
+  display: flex;
   gap: 10px;
-  margin-top: 24px;
-}
-
-.goal-option {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 56px;
-  padding: 14px 18px;
-  text-align: left;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: var(--radius-sm);
-  font: 500 16px var(--font-body);
-  color: var(--iv);
-  cursor: pointer;
-  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-cinematic);
-}
-
-.goal-option:hover {
-  border-color: rgba(255, 255, 255, 0.42);
-}
-
-.goal-radio {
-  position: relative;
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  opacity: 0.7;
-  transition: opacity 0.25s ease;
-}
-
-.goal-radio::after {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  transform: scale(0);
-  transition: transform 0.25s var(--ease-cinematic);
-}
-
-.goal-option.selected {
-  background: var(--y);
-  border-color: var(--y);
-  color: var(--k);
-}
-
-.goal-option.selected .goal-radio {
-  opacity: 1;
-}
-
-.goal-option.selected .goal-radio::after {
-  transform: scale(1);
-}
-
-/* Recommended scope */
-.rec-box {
-  margin-top: auto;
-  padding-top: 28px;
-}
-
-.rec-box .roi-kicker {
-  padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.rec-list {
+  margin: 0;
   padding: 0;
-  margin: 12px 0 0;
-}
-
-.rec-list li {
   list-style: none;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 11px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--iv);
-  animation: slideInLeft 0.35s both;
 }
 
-.rec-list li:last-child {
-  border-bottom: 0;
-}
-
-.rec-list li.empty {
-  color: var(--ink-muted-dark);
-  animation: none;
-}
-
-.rec-list li:not(.empty)::before {
-  content: '✓';
-  flex: none;
+.contact-socials a {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
+  background: var(--iv);
+  color: var(--k);
+  transition: background-color 0.25s ease, transform 0.25s var(--ease-cinematic);
+}
+
+.contact-socials a:hover {
   background: var(--y);
-  color: var(--k);
-  font-size: 12px;
-  font-weight: 700;
+  transform: translateY(-2px);
 }
 
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
+.contact-socials svg {
+  width: 20px;
+  height: 20px;
 }
 
-/* Date & time selection */
-.booking-field-label {
-  display: block;
-  margin: 24px 0 8px;
-  font: 500 13px var(--font-body);
-  color: var(--ch);
-}
-
-.pill-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.pill {
-  min-height: 48px;
-  padding: 10px 8px;
-  border: 1px solid rgba(5, 5, 4, 0.18);
-  border-radius: var(--radius-sm);
+/* White card holding the form, the scheduler or the confirmation. */
+.contact-card {
+  align-self: start;
+  padding: clamp(24px, 3.2vw, 48px);
+  border-radius: var(--radius-md);
   background: var(--w);
-  font: 500 15px var(--font-body);
   color: var(--k);
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  outline: none;
 }
 
-.pill:hover {
-  border-color: var(--k);
+.contact-card-title {
+  font: 500 clamp(24px, 2.4vw, 34px) / 1.12 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-.pill.selected {
-  background: var(--k);
-  border-color: var(--k);
-  color: var(--y);
-}
-
-.date-pill {
-  display: grid;
-  gap: 2px;
-  min-height: 64px;
-  align-content: center;
-}
-
-.date-pill small {
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.65;
-}
-
-.date-pill span {
-  font: 700 17px var(--font-display);
-  letter-spacing: -0.02em;
-}
-
-/* Contact fields */
-.booking-form-fields {
+.contact-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0 12px;
+  gap: 0 28px;
+  margin-top: clamp(20px, 2.4vw, 32px);
 }
 
-.booking-field-wide {
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  padding-top: 18px;
+}
+
+.contact-field.is-wide {
   grid-column: 1 / -1;
 }
 
-.booking-input {
+.contact-field label {
+  font-size: 13px;
+  color: var(--ch);
+}
+
+.contact-field label > span[aria-hidden] {
+  color: var(--or);
+  margin-left: 2px;
+}
+
+.contact-optional {
+  color: var(--ink-muted-light);
+}
+
+.contact-field input,
+.contact-field textarea,
+.select-menu-trigger {
   width: 100%;
-  min-height: 52px;
-  padding: 13px 16px;
-  border: 1px solid rgba(5, 5, 4, 0.18);
-  border-radius: var(--radius-sm);
-  background: var(--w);
+  padding: 10px 0 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(5, 5, 4, 0.2);
+  border-radius: 0;
+  background: transparent;
   color: var(--k);
-  font: 400 16px var(--font-body);
+  font: 400 16px / 1.4 var(--font-body);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.booking-input::placeholder {
-  color: var(--ink-muted-light);
+.contact-field textarea {
+  resize: vertical;
+  min-height: 52px;
 }
 
-.booking-input:hover {
-  border-color: rgba(5, 5, 4, 0.4);
+.contact-field input::placeholder,
+.contact-field textarea::placeholder {
+  color: #b4b4a8;
 }
 
-.booking-input:focus,
-.booking-input:focus-visible {
+.contact-field input:hover,
+.contact-field textarea:hover,
+.select-menu-trigger:hover {
+  border-bottom-color: rgba(5, 5, 4, 0.45);
+}
+
+.contact-field input:focus,
+.contact-field textarea:focus,
+.select-menu-trigger:focus-visible,
+.select-menu.is-open .select-menu-trigger {
   outline: none;
-  border-color: var(--k);
-  box-shadow: 0 0 0 3px var(--y);
+  border-bottom-color: var(--k);
+  box-shadow: 0 1px 0 var(--k);
 }
 
-.booking-input[aria-invalid='true'] {
-  border-color: var(--or);
-  box-shadow: 0 0 0 3px rgba(231, 95, 42, 0.18);
+.contact-field.has-error input,
+.contact-field.has-error .select-menu-trigger {
+  border-bottom-color: #b23d14;
+  box-shadow: 0 1px 0 #b23d14;
 }
 
-.booking-error {
-  margin-top: 8px;
+.contact-error {
+  margin-top: 6px;
   color: #b23d14;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  animation: booking-error-in 0.3s var(--ease-cinematic) both;
 }
 
-@keyframes booking-error-in {
+/* Branded dropdown (SelectMenu) */
+.select-menu {
+  position: relative;
+}
+
+.select-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-menu-trigger.is-placeholder {
+  color: #9c9c90;
+}
+
+.select-menu-chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--k);
+  transition: transform 0.3s var(--ease-cinematic);
+}
+
+.select-menu.is-open .select-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.select-menu-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  /* Tall enough for every option, so the list never needs to scroll. */
+  max-height: min(400px, 70vh);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid rgba(5, 5, 4, 0.1);
+  border-radius: var(--radius-sm);
+  background: var(--w);
+  box-shadow: 0 18px 40px -12px rgba(5, 5, 4, 0.28);
+  overscroll-behavior: contain;
+  animation: select-menu-in 0.22s var(--ease-cinematic) both;
+}
+
+.select-menu-list[hidden] {
+  display: none;
+}
+
+.select-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--k);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.select-menu-option.is-active {
+  background: var(--iv);
+}
+
+.select-menu-option.is-selected {
+  font-weight: 600;
+}
+
+.select-menu-option svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--y);
+  color: var(--k);
+}
+
+@keyframes select-menu-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-6px);
   }
 }
 
-.booking-optional {
-  color: var(--ink-muted-light);
-  font-weight: 400;
+.contact-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
-.booking-submit.btn {
-  width: 100%;
-  min-height: 56px;
-  margin-top: 22px;
-  font-size: 17px;
-}
-
-.booking-status-card {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-  padding: 18px 20px;
-  border-radius: var(--radius-md);
-  background: var(--k);
-  color: var(--iv);
+.contact-alert {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(231, 95, 42, 0.1);
+  color: #8f3210;
   font-size: 14px;
-  line-height: 1.55;
-  animation: slideInLeft 0.35s both;
+  line-height: 1.5;
 }
 
-.booking-status-card strong {
-  font: 700 17px var(--font-display);
-  color: var(--y);
+.contact-alert a {
+  color: inherit;
+  font-weight: 600;
 }
 
-.booking-status-card a {
-  color: var(--y);
+.contact-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
 }
 
-.booking-status-send {
-  justify-self: start;
-  margin-top: 4px;
-  font-weight: 500;
+.contact-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 28px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--k);
+  color: var(--w);
+  font: 500 17px var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.contact-actions .contact-submit {
+  margin-top: 0;
+}
+
+.contact-submit:hover:not(:disabled) {
+  background: var(--y);
+  color: var(--k);
+}
+
+.contact-submit:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.contact-submit svg {
+  width: 18px;
+  height: 18px;
+}
+
+.contact-secondary,
+.contact-back {
+  justify-self: center;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--ch);
+  font: 500 15px var(--font-body);
   text-decoration: underline;
   text-underline-offset: 4px;
+  cursor: pointer;
 }
 
-.booking-panel-form .disclaimer-note {
-  margin-top: 14px;
+.contact-secondary:hover,
+.contact-back:hover {
+  color: var(--k);
+}
+
+.contact-spin {
+  animation: contact-spin 0.9s linear infinite;
+}
+
+@keyframes contact-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.contact-schedule-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.contact-note {
+  margin-top: 10px;
   color: var(--ch);
-  opacity: 0.8;
+  font-size: 14px;
+}
+
+.contact-calendly {
+  min-width: 280px;
+  height: 680px;
+  margin-top: 12px;
+}
+
+.contact-done {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(8px, 2vw, 24px) 0;
+  animation: contact-done-in 0.5s var(--ease-cinematic) both;
+}
+
+.contact-done p {
+  max-width: 40ch;
+  color: var(--ch);
+  line-height: 1.55;
+}
+
+.contact-done .contact-back {
+  justify-self: start;
+  padding-left: 0;
+}
+
+.contact-done-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--y);
+}
+
+@keyframes contact-done-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* Testimonials — staggered cards (after "Stagger Testimonials", 21st.dev/@vaib215) */
