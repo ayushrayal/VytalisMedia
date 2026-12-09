@@ -44,9 +44,13 @@
     display: none;
   }
 
-  .tool-grid,
+  .booking-grid,
   .fit-grid {
     grid-template-columns: 1fr;
+  }
+
+  .faq-panel p {
+    padding-right: 0;
   }
 
 
@@ -197,11 +201,15 @@
   }
 
   .studio-tiles {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 9fr 16fr;
   }
 
   .footer-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-grid > :first-child {
+    grid-column: 1 / -1;
   }
 
   .hero-ghost {
@@ -279,7 +287,42 @@
   }
 
   .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 20px;
+  }
+
+  .footer-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .booking-panel {
+    padding: 22px 18px;
+  }
+
+  .booking-form-fields {
     grid-template-columns: 1fr;
+  }
+
+  .pill-row.time-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .date-pill span {
+    font-size: 15px;
+  }
+
+  .faq-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .final-cta-actions.hero-cta-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .final-cta-actions .btn {
+    width: 100%;
   }
 
   .service-marquee {

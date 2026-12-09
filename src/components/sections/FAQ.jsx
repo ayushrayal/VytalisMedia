@@ -3,7 +3,8 @@ import { FAQS, FIT_GOOD, FIT_NOT } from '../../data/faqs';
 import SectionHeading from '../common/SectionHeading';
 
 /**
- * Qualification fit comparison + accessible FAQ accordion.
+ * Qualification fit comparison + accessible FAQ accordion. Answers open to their
+ * natural height (CSS grid-row transition), one at a time.
  */
 export default function FAQ() {
   const [openId, setOpenId] = useState(FAQS[0]?.id || null);
@@ -13,7 +14,7 @@ export default function FAQ() {
   };
 
   return (
-    <section className="section light-section pad" id="faq">
+    <section className="section light-section pad faq-section" id="faq">
       <SectionHeading
         eyebrow="Good to know"
         title="Fit, then"
@@ -26,7 +27,12 @@ export default function FAQ() {
           <h3>Good fit if…</h3>
           <ul>
             {FIT_GOOD.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item}>
+                <span className="fit-mark" aria-hidden="true">
+                  ✓
+                </span>
+                <span>{item}</span>
+              </li>
             ))}
           </ul>
         </div>
@@ -34,7 +40,12 @@ export default function FAQ() {
           <h3>Not for you if…</h3>
           <ul>
             {FIT_NOT.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item}>
+                <span className="fit-mark" aria-hidden="true">
+                  ✕
+                </span>
+                <span>{item}</span>
+              </li>
             ))}
           </ul>
         </div>
@@ -60,21 +71,19 @@ export default function FAQ() {
                 onClick={() => toggleItem(faq.id)}
               >
                 <span>{faq.question}</span>
-                <span className="faq-icon" aria-hidden="true">
-                  +
-                </span>
+                <span className="faq-icon" aria-hidden="true" />
               </button>
               <div
                 id={panelId}
                 role="region"
                 aria-labelledby={triggerId}
                 className="faq-panel"
-                style={{
-                  maxHeight: isOpen ? '260px' : '0px',
-                  opacity: isOpen ? 1 : 0,
-                }}
+                aria-hidden={!isOpen}
+                inert={!isOpen}
               >
-                <p>{faq.answer}</p>
+                <div className="faq-panel-inner">
+                  <p>{faq.answer}</p>
+                </div>
               </div>
             </div>
           );

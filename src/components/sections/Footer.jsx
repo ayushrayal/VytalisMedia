@@ -1,14 +1,42 @@
+import { useRef } from 'react';
 import logoImg from '../../assets/images/logo.png';
 import { FOOTER_COLUMNS } from '../../data/navigation';
+import { useGsap } from '../animations/useGsap';
 
 /**
- * Responsive site footer with verified links, placeholder notice, and full-width brand wordmark.
+ * Responsive site footer with verified links, placeholder notice, and a full-width
+ * brand wordmark that rises into place as the footer scrolls in.
  */
 export default function Footer() {
+  const footerRef = useRef(null);
+
+  useGsap(
+    footerRef,
+    (gsap, _ScrollTrigger, mm) => {
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '.footer-wordmark',
+          { yPercent: 38 },
+          {
+            yPercent: 10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: footerRef.current,
+              start: 'top bottom',
+              end: 'bottom bottom',
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+    },
+    []
+  );
+
   return (
-    <footer className="site-footer">
+    <footer ref={footerRef} className="site-footer">
       <div className="pad">
-        <div className="footer-grid">
+        <div className="footer-grid rv">
           <div>
             <a className="brand" href="#top" aria-label="Back to top">
               <img
@@ -25,23 +53,23 @@ export default function Footer() {
             </p>
           </div>
 
-          <div>
+          <nav aria-label="Services">
             <h4>Services</h4>
             {FOOTER_COLUMNS.services.map((item) => (
               <a key={item.label} className="footer-link" href={item.href}>
                 {item.label}
               </a>
             ))}
-          </div>
+          </nav>
 
-          <div>
+          <nav aria-label="Company">
             <h4>Company</h4>
             {FOOTER_COLUMNS.company.map((item) => (
               <a key={item.label} className="footer-link" href={item.href}>
                 {item.label}
               </a>
             ))}
-          </div>
+          </nav>
 
           <div>
             <h4>Connect</h4>

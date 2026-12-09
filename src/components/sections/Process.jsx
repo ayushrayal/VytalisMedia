@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { PROCESS_STEPS, STUDIO_TILES } from '../../data/process';
+import { PROCESS_STEPS } from '../../data/process';
 import { useViewportTier } from '../../hooks/useViewportTier';
 import { useGsap } from '../animations/useGsap';
 import {
@@ -9,6 +9,7 @@ import {
   lengthFractions,
   smoothPath,
 } from './journeyPath';
+import MediaShowcase from './MediaShowcase';
 
 const COMPACT_GUTTER = 56;
 
@@ -207,18 +208,7 @@ export default function Process() {
         </ol>
       </div>
 
-      <div className="studio-tiles">
-        {STUDIO_TILES.map((tile) => (
-          <div
-            key={tile.id}
-            className="studio-tile"
-            data-parallax={tile.parallax}
-          >
-            <span>{tile.title}</span>
-            <span className="studio-tile-tag">{tile.tag}</span>
-          </div>
-        ))}
-      </div>
+      <MediaShowcase />
     </section>
   );
 }

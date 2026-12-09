@@ -30,30 +30,3 @@ export const PROCESS_STEPS = [
       'Spend follows proof. Margin stays protected.',
   },
 ];
-
-export const STUDIO_TILES = [
-  {
-    id: 'shoot-photo',
-    title: 'Studio / shoot photo',
-    tag: 'Media asset placeholder',
-    parallax: 30,
-  },
-  {
-    id: 'ugc-reel',
-    title: 'UGC reel (muted autoplay)',
-    tag: 'Video asset placeholder',
-    parallax: -20,
-  },
-  {
-    id: 'creator-set',
-    title: 'Creator on set',
-    tag: 'Media asset placeholder',
-    parallax: 40,
-  },
-  {
-    id: 'before-after',
-    title: 'Before / after creative',
-    tag: 'Creative breakdown placeholder',
-    parallax: -10,
-  },
-];

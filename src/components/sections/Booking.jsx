@@ -8,8 +8,9 @@ import Button from '../common/Button';
 import SectionHeading from '../common/SectionHeading';
 
 /**
- * Interactive discovery & scheduling interface.
- * Prepared for Calendly / Cal.com integration without fabricated confirmations.
+ * Interactive discovery & scheduling interface: goal → recommended scope, then a
+ * preferred slot and contact details. Prepared for Calendly / Cal.com integration;
+ * until one is connected it only previews a summary (no fabricated confirmation).
  */
 export default function Booking() {
   const upcomingDates = useMemo(() => {
@@ -23,6 +24,8 @@ export default function Booking() {
           day: 'numeric',
           month: 'short',
         }),
+        weekday: date.toLocaleDateString('en-IN', { weekday: 'short' }),
+        dayMonth: date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
       };
     });
   }, []);
@@ -34,6 +37,7 @@ export default function Booking() {
   const [email, setEmail] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [errorField, setErrorField] = useState(null);
   const [submittedRequest, setSubmittedRequest] = useState(null);
 
   const selectedGoal = useMemo(
@@ -51,15 +55,20 @@ export default function Booking() {
   const handleSubmit = (event) => {
     event.preventDefault();
     setErrorMsg('');
+    setErrorField(null);
 
     if (!name.trim()) {
       setErrorMsg('Please enter your name.');
+      setErrorField('name');
+      document.getElementById('booking-name')?.focus();
       return;
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(email.trim())) {
       setErrorMsg('Please enter a valid work email address.');
+      setErrorField('email');
+      document.getElementById('booking-email')?.focus();
       return;
     }
 
@@ -89,10 +98,11 @@ export default function Booking() {
         emphasis="Book in 20 seconds."
       />
 
-      <div className="tool-grid rv">
-        <div className="panel">
+      <div className="booking-grid rv" data-sticky-cta-hide>
+        <div className="booking-panel booking-panel-goal">
+          <span className="booking-step" aria-hidden="true">01</span>
           <b className="d booking-heading">What’s your main goal?</b>
-          <div role="radiogroup" aria-label="Select your main growth goal">
+          <div className="goal-list" role="radiogroup" aria-label="Select your main growth goal">
             {BOOKING_GOALS.map((goal) => {
               const isSelected = selectedGoalKey === goal.key;
               return (
@@ -104,13 +114,14 @@ export default function Booking() {
                   className={`goal-option${isSelected ? ' selected' : ''}`}
                   onClick={() => setSelectedGoalKey(goal.key)}
                 >
-                  {goal.label}
+                  <span className="goal-radio" aria-hidden="true" />
+                  <span>{goal.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="panel dark rec-box" aria-live="polite">
+          <div className="rec-box" aria-live="polite">
             <span className="roi-kicker">RECOMMENDED FOR YOU</span>
             <ul className="rec-list">
               {selectedGoal ? (
@@ -126,24 +137,33 @@ export default function Booking() {
           </div>
         </div>
 
-        <form className="panel" onSubmit={handleSubmit} noValidate>
+        <form className="booking-panel booking-panel-form" onSubmit={handleSubmit} noValidate>
+          <span className="booking-step" aria-hidden="true">02</span>
           <b className="d booking-heading">Pick a preferred time</b>
 
-          <div className="pill-row" role="group" aria-label="Select preferred date">
+          <span className="booking-field-label" aria-hidden="true">
+            Date
+          </span>
+          <div className="pill-row date-row" role="group" aria-label="Select preferred date">
             {upcomingDates.map((d) => (
               <button
                 key={d.iso}
                 type="button"
-                className={`pill${selectedDateIso === d.iso ? ' selected' : ''}`}
+                className={`pill date-pill${selectedDateIso === d.iso ? ' selected' : ''}`}
                 aria-pressed={selectedDateIso === d.iso}
+                aria-label={d.label}
                 onClick={() => setSelectedDateIso(d.iso)}
               >
-                {d.label}
+                <small aria-hidden="true">{d.weekday}</small>
+                <span aria-hidden="true">{d.dayMonth}</span>
               </button>
             ))}
           </div>
 
-          <div className="pill-row" role="group" aria-label="Select preferred time slot">
+          <span className="booking-field-label" aria-hidden="true">
+            Time · {BOOKING_PROVIDER_CONFIG.timezone}
+          </span>
+          <div className="pill-row time-row" role="group" aria-label="Select preferred time slot">
             {BOOKING_TIME_SLOTS.map((slot) => (
               <button
                 key={slot}
@@ -158,56 +178,69 @@ export default function Booking() {
           </div>
 
           <div className="booking-form-fields">
-            <label className="sr-only" htmlFor="booking-name">
-              Your name
-            </label>
-            <input
-              id="booking-name"
-              className="booking-input"
-              type="text"
-              placeholder="Your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            <div className="booking-field">
+              <label className="booking-field-label" htmlFor="booking-name">
+                Your name
+              </label>
+              <input
+                id="booking-name"
+                className="booking-input"
+                type="text"
+                placeholder="Your name"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                aria-invalid={errorField === 'name' || undefined}
+                aria-describedby={errorField === 'name' ? 'booking-error' : undefined}
+                required
+              />
+            </div>
 
-            <label className="sr-only" htmlFor="booking-email">
-              Work email
-            </label>
-            <input
-              id="booking-email"
-              className="booking-input"
-              type="email"
-              placeholder="Work email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+            <div className="booking-field">
+              <label className="booking-field-label" htmlFor="booking-email">
+                Work email
+              </label>
+              <input
+                id="booking-email"
+                className="booking-input"
+                type="email"
+                placeholder="Work email"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={errorField === 'email' || undefined}
+                aria-describedby={errorField === 'email' ? 'booking-error' : undefined}
+                required
+              />
+            </div>
 
-            <label className="sr-only" htmlFor="booking-url">
-              Website URL
-            </label>
-            <input
-              id="booking-url"
-              className="booking-input"
-              type="url"
-              placeholder="Website URL (e.g. https://yourbrand.com)"
-              value={websiteUrl}
-              onChange={(e) => setWebsiteUrl(e.target.value)}
-            />
+            <div className="booking-field booking-field-wide">
+              <label className="booking-field-label" htmlFor="booking-url">
+                Website URL
+              </label>
+              <input
+                id="booking-url"
+                className="booking-input"
+                type="url"
+                placeholder="Website URL (e.g. https://yourbrand.com)"
+                autoComplete="url"
+                inputMode="url"
+                value={websiteUrl}
+                onChange={(e) => setWebsiteUrl(e.target.value)}
+              />
+            </div>
           </div>
 
           {errorMsg ? (
-            <p className="booking-error" role="alert">
+            <p id="booking-error" className="booking-error" role="alert">
               {errorMsg}
             </p>
           ) : null}
 
-          <p style={{ marginTop: 18 }}>
-            <Button variant="k" type="submit">
-              Preview booking summary →
-            </Button>
-          </p>
+          <Button variant="k" type="submit" className="booking-submit">
+            Preview booking summary →
+          </Button>
 
           {submittedRequest ? (
             <div className="booking-status-card" role="status" aria-live="polite">

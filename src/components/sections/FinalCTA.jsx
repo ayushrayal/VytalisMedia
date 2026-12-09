@@ -5,12 +5,12 @@ import Button from '../common/Button';
  */
 export default function FinalCTA() {
   return (
-    <section className="section final-cta pad">
+    <section className="section final-cta pad" data-sticky-cta-hide>
       <div className="eyebrow rv">Let’s talk</div>
       <h2 className="rv">
         Ready to scale <em>profitably?</em>
       </h2>
-      <div className="hero-cta-group rv">
+      <div className="hero-cta-group final-cta-actions rv">
         <Button variant="k" href="#book">
           Book a strategy call →
         </Button>
