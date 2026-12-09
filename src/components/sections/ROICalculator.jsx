@@ -26,6 +26,7 @@ const RangeField = memo(function RangeField({
   value,
   displayValue,
   config,
+  scale,
   onChange,
 }) {
   const fill = ((value - config.min) / (config.max - config.min)) * 100;
@@ -50,6 +51,12 @@ const RangeField = memo(function RangeField({
         style={{ '--fill': `${fill}%` }}
         onChange={(event) => onChange(Number(event.target.value))}
       />
+      {scale ? (
+        <div className="roi-range-scale" aria-hidden="true">
+          <span>{scale[0]}</span>
+          <span>{scale[1]}</span>
+        </div>
+      ) : null}
     </div>
   );
 });
@@ -159,6 +166,7 @@ export default function ROICalculator() {
             value={spend}
             displayValue={formatINRFull(spend)}
             config={ROI_INPUTS.spend}
+            scale={[formatINR(ROI_INPUTS.spend.min), formatINR(ROI_INPUTS.spend.max)]}
             onChange={setSpend}
           />
           <RangeField
@@ -167,6 +175,7 @@ export default function ROICalculator() {
             value={currentRoas}
             displayValue={formatRoas(currentRoas)}
             config={ROI_INPUTS.roas}
+            scale={[formatRoas(ROI_INPUTS.roas.min), formatRoas(ROI_INPUTS.roas.max)]}
             onChange={setCurrentRoas}
           />
           <RangeField
@@ -175,6 +184,7 @@ export default function ROICalculator() {
             value={improvementPct}
             displayValue={`${improvementPct}%`}
             config={ROI_INPUTS.improvement}
+            scale={[`${ROI_INPUTS.improvement.min}%`, `${ROI_INPUTS.improvement.max}%`]}
             onChange={setImprovementPct}
           />
         </div>

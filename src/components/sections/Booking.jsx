@@ -65,6 +65,17 @@ export default function Booking() {
     [upcomingDates, selectedDateIso]
   );
 
+  const clearError = () => {
+    setErrorMsg('');
+    setErrorField(null);
+  };
+
+  const fieldError = errorMsg ? (
+    <p id="booking-error" className="booking-error" role="alert">
+      {errorMsg}
+    </p>
+  ) : null;
+
   const handleSubmit = (event) => {
     event.preventDefault();
     setErrorMsg('');
@@ -199,14 +210,17 @@ export default function Booking() {
                 id="booking-name"
                 className="booking-input"
                 type="text"
-                placeholder="Your name"
                 autoComplete="name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (errorField === 'name') clearError();
+                }}
                 aria-invalid={errorField === 'name' || undefined}
                 aria-describedby={errorField === 'name' ? 'booking-error' : undefined}
                 required
               />
+              {errorField === 'name' ? fieldError : null}
             </div>
 
             <div className="booking-field">
@@ -217,26 +231,30 @@ export default function Booking() {
                 id="booking-email"
                 className="booking-input"
                 type="email"
-                placeholder="Work email"
+                placeholder="you@company.com"
                 autoComplete="email"
                 inputMode="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (errorField === 'email') clearError();
+                }}
                 aria-invalid={errorField === 'email' || undefined}
                 aria-describedby={errorField === 'email' ? 'booking-error' : undefined}
                 required
               />
+              {errorField === 'email' ? fieldError : null}
             </div>
 
             <div className="booking-field booking-field-wide">
               <label className="booking-field-label" htmlFor="booking-url">
-                Website URL
+                Website <span className="booking-optional">(optional)</span>
               </label>
               <input
                 id="booking-url"
                 className="booking-input"
                 type="url"
-                placeholder="Website URL (e.g. https://yourbrand.com)"
+                placeholder="yourbrand.com"
                 autoComplete="url"
                 inputMode="url"
                 value={websiteUrl}
@@ -244,12 +262,6 @@ export default function Booking() {
               />
             </div>
           </div>
-
-          {errorMsg ? (
-            <p id="booking-error" className="booking-error" role="alert">
-              {errorMsg}
-            </p>
-          ) : null}
 
           <Button variant="k" type="submit" className="booking-submit">
             Review my request

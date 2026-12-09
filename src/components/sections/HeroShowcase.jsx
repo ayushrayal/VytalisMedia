@@ -16,7 +16,7 @@ const DRAG_THRESHOLD_PX = 6;
 
 // Distance from centre (in items) at which a card is still loaded / playing.
 const PLAY_RANGE = 1.6;
-const LOAD_RANGE = 2.6;
+const LOAD_RANGE = 2.2;
 
 const smoothstep = (t) => t * t * (3 - 2 * t);
 const easeOutCubic = (t) => 1 - (1 - t) ** 3;
@@ -37,10 +37,12 @@ const offsetOf = (index, pos) => {
 };
 
 /**
- * Square video, shown whole (letterboxed, never cropped). Loads when its card
- * first comes into view and plays only while it is at or next to the centre.
+ * Square video (fills its card, never stretched). Shows its poster frame until
+ * it plays, loads when its card first comes into view and plays only while it
+ * is at or next to the centre. Starts — and loops back to — `startAt`, which
+ * skips the page-loading frames at the start of the recordings.
  */
-function HeroVideo({ src, label, load, play, reducedMotion, focusable }) {
+function HeroVideo({ src, poster, startAt = 0, position, label, load, play, reducedMotion, focusable }) {
   const videoRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
@@ -69,12 +71,21 @@ function HeroVideo({ src, label, load, play, reducedMotion, focusable }) {
         ref={videoRef}
         className="hero-card-media"
         src={loaded ? src : undefined}
+        poster={poster}
+        style={position ? { objectPosition: position } : undefined}
         aria-label={label}
         muted
-        loop
         playsInline
         preload="none"
         disablePictureInPicture
+        onLoadedMetadata={(e) => {
+          if (startAt && e.currentTarget.currentTime < startAt) e.currentTarget.currentTime = startAt;
+        }}
+        onEnded={(e) => {
+          const video = e.currentTarget;
+          video.currentTime = startAt;
+          video.play()?.catch(() => {});
+        }}
         onPlay={() => setNeedsTap(false)}
       />
       {needsTap ? (
@@ -143,21 +154,17 @@ export default function HeroShowcase() {
     let hovering = false;
     let drag = null;
     let nearKey = '';
-    const geo = { card: 0, spacing: 0, fadeFrom: 2.3, fadeTo: 2.8 };
+    const geo = { card: 0, spacing: 0 };
+
+    // Cards run edge to edge: the stage clips them at the viewport, so only the
+    // wrap-around point (far off-screen) needs fading.
+    const FADE_FROM = 2.7;
+    const FADE_TO = 3.3;
 
     const measure = () => {
       const width = stage.clientWidth;
       geo.card = cards[0]?.offsetWidth || 1;
-      const ratio = width / geo.card;
-      geo.spacing = geo.card * (ratio < 2.6 ? 0.7 : 0.76);
-      // Wide screens show a third card on each side; narrow ones fade earlier.
-      if (ratio > 3.9) {
-        geo.fadeFrom = 3.0;
-        geo.fadeTo = 3.6;
-      } else {
-        geo.fadeFrom = 2.2;
-        geo.fadeTo = 2.75;
-      }
+      geo.spacing = geo.card * (width / geo.card < 2.6 ? 0.82 : 0.9);
     };
 
     const render = () => {
@@ -175,17 +182,17 @@ export default function HeroShowcase() {
         const near1 = smoothstep(Math.min(a, 1));
         const beyond = clamp(a - 1, 0, 2);
 
-        const x = s * spacing * (a <= 1 ? a : 1 + beyond * 0.74);
-        const scale = a <= 1 ? 1 - 0.34 * near1 : 0.66 - 0.1 * beyond;
-        const rotate = -s * (26 * near1 + 6 * Math.min(beyond, 1));
-        const z = -110 * Math.min(a, 2.5);
-        const opacity = a <= geo.fadeFrom ? 1 : clamp(1 - (a - geo.fadeFrom) / (geo.fadeTo - geo.fadeFrom), 0, 1);
+        const x = s * spacing * (a <= 1 ? a : 1 + beyond * 0.8);
+        const scale = a <= 1 ? 1 - 0.3 * near1 : 0.7 - 0.12 * beyond;
+        const rotate = -s * (16 * near1 + 6 * Math.min(beyond, 1));
+        const z = -90 * Math.min(a, 3);
+        const opacity = a <= FADE_FROM ? 1 : clamp(1 - (a - FADE_FROM) / (FADE_TO - FADE_FROM), 0, 1);
 
         card.style.transform = `translate3d(${x.toFixed(2)}px,0,${z.toFixed(1)}px) rotateY(${rotate.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         card.style.opacity = opacity.toFixed(3);
         card.style.zIndex = String(100 - Math.round(a * 10));
         card.style.visibility = opacity <= 0.001 ? 'hidden' : 'visible';
-        card.style.setProperty('--veil', (0.62 * smoothstep(Math.min(a / 2, 1))).toFixed(3));
+        card.style.setProperty('--veil', (0.5 * smoothstep(Math.min(a / 2.5, 1))).toFixed(3));
 
         if (a < LOAD_RANGE) load.push(i);
         if (a < PLAY_RANGE) play.push(i);
@@ -388,6 +395,9 @@ export default function HeroShowcase() {
               {item.type === 'video' ? (
                 <HeroVideo
                   src={item.src}
+                  poster={item.poster}
+                  startAt={item.startAt}
+                  position={item.position}
                   label={item.alt}
                   load={inView && near.load.includes(index)}
                   play={inView && near.play.includes(index)}

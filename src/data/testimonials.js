@@ -1,26 +1,18 @@
-export const TESTIMONIALS = [
-  {
-    id: 't1',
-    quote: '“Approved founder testimonial on performance impact and unit economics — awaiting final sign-off.”',
-    author: 'Founder · Partner Brand',
-    status: 'Placeholder · Verified quote pending',
-  },
-  {
-    id: 't2',
-    quote: '“Approved client quote on communication cadence and weekly reporting — awaiting final sign-off.”',
-    author: 'Founder · Partner Brand',
-    status: 'Placeholder · Verified quote pending',
-  },
-  {
-    id: 't3',
-    quote: '“Approved leadership quote on creative iteration speed — awaiting final sign-off.”',
-    author: 'CMO · Partner Brand',
-    status: 'Placeholder · Verified quote pending',
-  },
-  {
-    id: 't4',
-    quote: '“Approved founder quote on in-house UGC production — awaiting final sign-off.”',
-    author: 'Founder · Partner Brand',
-    status: 'Placeholder · Verified quote pending',
-  },
-];
+/**
+ * Client testimonials.
+ *
+ * The Testimonials section only shows entries with `approved: true`, and is
+ * hidden entirely while there are none. Add a quote only once the client has
+ * signed off on the exact wording and attribution.
+ *
+ * Shape of each entry:
+ *   {
+ *     id: 'jsb-founder',              // unique key
+ *     quote: 'What the client said.',  // plain text, no surrounding quote marks
+ *     name: 'Full Name',
+ *     role: 'Founder',                 // optional
+ *     company: 'JSB Wellness',         // optional
+ *     approved: true,
+ *   }
+ */
+export const TESTIMONIALS = [];

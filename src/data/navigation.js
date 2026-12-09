@@ -18,13 +18,6 @@ export const MOBILE_NAV_LINKS = [
 /** Section ids observed for active-link highlighting (desktop + mobile). */
 export const NAV_SECTION_IDS = [...new Set(MOBILE_NAV_LINKS.map((link) => link.id))];
 
-export const HERO_STATS = [
-  { value: 50, prefix: '₹', suffix: ' Cr', decimals: 0, label: 'Ad spend managed*' },
-  { value: 3.8, prefix: '', suffix: '×', decimals: 1, label: 'Average ROAS*' },
-  { value: 40, prefix: '', suffix: '+', decimals: 0, label: 'Brands scaled*' },
-  { value: 1000, prefix: '', suffix: '+', decimals: 0, label: 'Creatives tested*' },
-];
-
 export const MARQUEE_ROW_ONE = [
   'META ADS',
   'CREATIVE',

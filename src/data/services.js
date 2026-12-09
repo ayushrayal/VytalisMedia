@@ -1,5 +1,5 @@
-// Card order, colour variant (s1–s6) and visual motif are fixed per slot so the
-// stacked layout keeps its look; only the content changes.
+// Card order and colour variant (s1–s6) are fixed per slot so the stacked
+// layout keeps its look; only the content changes.
 export const SERVICES = [
   {
     id: 'meta-ads-strategy',
@@ -10,7 +10,6 @@ export const SERVICES = [
       'Campaigns built to test smarter, optimise faster and scale profitably.',
     metricPill: '→ ROAS · CAC',
     variantClass: 's1',
-    visualType: 'rings',
   },
   {
     id: 'landing-pages-cro',
@@ -21,7 +20,6 @@ export const SERVICES = [
       'We optimize every page element to turn paid traffic into revenue.',
     metricPill: '→ CVR · AOV',
     variantClass: 's2',
-    visualType: 'rotator',
   },
   {
     id: 'creative-intelligence',
@@ -32,7 +30,6 @@ export const SERVICES = [
       'A creative system that finds winners before the last one fatigues.',
     metricPill: '→ Hook rate · CTR',
     variantClass: 's3',
-    visualType: 'bars',
   },
   {
     id: 'meta-optimised-editing',
@@ -43,7 +40,6 @@ export const SERVICES = [
       'Scroll-stopping static and video creatives built to capture attention and drive conversions.',
     metricPill: '→ Thumb-stop · Watch time',
     variantClass: 's4',
-    visualType: 'play',
   },
   {
     id: 'strategy-analysis',
@@ -54,7 +50,6 @@ export const SERVICES = [
       'Strategic insights and performance analysis that turn data into smarter growth decisions.',
     metricPill: '→ Data · Decisions',
     variantClass: 's5',
-    visualType: 'rings',
   },
   {
     id: 'in-house-shoots',
@@ -65,7 +60,6 @@ export const SERVICES = [
       'End-to-end UGC production, from scripting to shooting and editing, built to capture attention and drive conversions.',
     metricPill: '→ Speed · Control',
     variantClass: 's6',
-    visualType: 'play',
   },
 ];
 

@@ -24,7 +24,7 @@ function useNearViewport(ref, rootMargin = '200px 0px') {
  * visitor prefers reduced motion) a play button is shown instead. `startAt` (0–1)
  * starts playback part-way through the clip.
  */
-function ShowcaseVideo({ src, active, reducedMotion, startAt = 0 }) {
+function ShowcaseVideo({ src, poster, active, reducedMotion, startAt = 0 }) {
   const videoRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
@@ -60,6 +60,7 @@ function ShowcaseVideo({ src, active, reducedMotion, startAt = 0 }) {
         ref={videoRef}
         className="media-video"
         src={loaded ? src : undefined}
+        poster={poster}
         muted
         loop
         playsInline
@@ -106,6 +107,7 @@ export default function MediaShowcase() {
           {slot.type === 'video' ? (
             <ShowcaseVideo
               src={SHOWCASE_VIDEO}
+              poster={slot.poster}
               active={active}
               reducedMotion={reducedMotion}
               startAt={slot.startAt}

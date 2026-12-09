@@ -1,4 +1,6 @@
 import showcaseVideo from '../assets/media/showcase-video.mp4';
+import showcasePoster from '../assets/media/posters/showcase-video.webp';
+import showcasePosterMid from '../assets/media/posters/showcase-video-mid.webp';
 
 /**
  * Media showcase (Approach section): Video → Creatives → Video → Creatives.
@@ -45,12 +47,20 @@ export const SHOWCASE_VIDEO = showcaseVideo;
  * The four positions, in order. `parallax` keeps the section's existing scroll
  * parallax; `offset` starts the second gallery half-way through the bank so the
  * two galleries never show the same creative; `phase` staggers their timing;
- * `startAt` starts the second video half-way through the same clip.
+ * `startAt` starts the second video half-way through the same clip, and `poster`
+ * is the frame each video shows before it plays.
  */
 export const MEDIA_SLOTS = [
-  { id: 'video-1', type: 'video', label: 'Client video', parallax: 30 },
+  { id: 'video-1', type: 'video', label: 'Client video', parallax: 30, poster: showcasePoster },
   { id: 'creatives-1', type: 'creatives', label: 'Ad creatives', parallax: -20, offset: 0, phase: 0 },
-  { id: 'video-2', type: 'video', label: 'Client video', parallax: 40, startAt: 0.5 },
+  {
+    id: 'video-2',
+    type: 'video',
+    label: 'Client video',
+    parallax: 40,
+    startAt: 0.5,
+    poster: showcasePosterMid,
+  },
   {
     id: 'creatives-2',
     type: 'creatives',

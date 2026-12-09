@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap, ScrollTrigger } from './useGsap';
@@ -17,7 +17,61 @@ const easeInOutQuart = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2)
  *
  * Skipped entirely when the visitor prefers reduced motion.
  */
+/**
+ * Opening the site with a #section link: the browser jumps before fonts, media
+ * and scroll-driven layouts have settled, so the target drifts. Re-align once
+ * the page has loaded (and once more shortly after), unless the visitor has
+ * already started scrolling themselves.
+ */
+function useSettleInitialHash(getLenis) {
+  useEffect(() => {
+    const { hash } = window.location;
+    if (hash.length < 2) return undefined;
+    let target = null;
+    try {
+      target = document.querySelector(decodeURIComponent(hash));
+    } catch {
+      return undefined;
+    }
+    if (!target) return undefined;
+
+    let userScrolled = false;
+    const markUser = () => {
+      userScrolled = true;
+    };
+    const align = () => {
+      if (userScrolled) return;
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
+      else target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    };
+    const timers = [];
+    const onLoad = () => {
+      align();
+      timers.push(window.setTimeout(align, 900));
+    };
+
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((type) =>
+      window.addEventListener(type, markUser, { passive: true, once: true })
+    );
+    if (document.readyState === 'complete') onLoad();
+    else window.addEventListener('load', onLoad, { once: true });
+
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener('load', onLoad);
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((type) =>
+        window.removeEventListener(type, markUser)
+      );
+    };
+  }, [getLenis]);
+}
+
 export function useSmoothScroll() {
+  const lenisRef = useRef(null);
+  const getLenis = useCallback(() => lenisRef.current, []);
+  useSettleInitialHash(getLenis);
+
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
@@ -29,6 +83,7 @@ export function useSmoothScroll() {
       gestureOrientation: 'vertical',
     });
 
+    lenisRef.current = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     const raf = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
@@ -68,6 +123,7 @@ export function useSmoothScroll() {
       document.removeEventListener('click', onClick);
       gsap.ticker.remove(raf);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 }

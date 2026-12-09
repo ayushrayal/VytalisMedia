@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useScrollAnimations } from './components/animations/useScrollAnimations';
 import { useSmoothScroll } from './components/animations/useSmoothScroll';
-import CustomCursor from './components/common/CustomCursor';
 import Navbar from './components/common/Navbar';
 import Preloader from './components/common/Preloader';
 import ScrollProgress from './components/common/ScrollProgress';
@@ -34,7 +33,6 @@ export default function App() {
     <div ref={appRef}>
       <ScrollProgress />
       <Preloader onReady={handlePreloaderReady} />
-      <CustomCursor />
       <Navbar />
 
       <main>

@@ -15,8 +15,8 @@
 
   .menu-toggle {
     display: grid;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
 
   .nav-shell {
@@ -44,8 +44,13 @@
   }
 
   .booking-grid,
-  .fit-grid {
+  .fit-grid,
+  .testimonials-layout {
     grid-template-columns: 1fr;
+  }
+
+  .testimonial-stack {
+    margin-top: 12px;
   }
 
   .faq-chat {
@@ -57,6 +62,10 @@
     position: static;
   }
 
+
+  .roi-range-scale {
+    display: none;
+  }
 
   /* Results calculator: one screen on phones — results above the sliders so a
      thumb on a slider never covers the numbers it changes. */
@@ -178,14 +187,8 @@
 
   .stack-card {
     grid-template-columns: 1fr;
-    min-height: 430px;
+    min-height: 400px;
     top: calc(70px + var(--i) * 10px);
-  }
-
-  .stack-visual {
-    min-height: 130px;
-    order: -1;
-    max-height: 145px;
   }
 
   .stack-num {
@@ -235,8 +238,9 @@
   }
 
   .hero-carousel {
-    --card: min(66vw, 290px);
+    --card: min(74vw, 330px);
     perspective: 1100px;
+    mask-image: none;
   }
 
   .hero .hero-cta-group {
@@ -386,3 +390,20 @@
     display: none;
   }
 }
+
+/* Comfortable touch targets on touch screens. */
+@media (pointer: coarse) {
+  .roi-range {
+    height: 40px;
+  }
+
+  .footer-link {
+    margin-bottom: 0;
+    padding: 9px 0;
+  }
+
+  .footer-link::after {
+    bottom: 8px;
+  }
+}
+
