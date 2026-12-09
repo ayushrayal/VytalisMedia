@@ -5,13 +5,21 @@ import jsbWellnessPoster from '../assets/media/posters/hero-jsb-wellness.webp';
 import tpcPoster from '../assets/media/posters/hero-tpc.webp';
 import zionPoster from '../assets/media/posters/hero-zion.webp';
 import ugcPoster from '../assets/media/posters/showcase-video.webp';
-import { CREATIVES, SHOWCASE_VIDEO } from './media';
+// Phone versions (480×360, 24 fps; originals untouched): used on small screens.
+import jsbWellnessVideoSmall from '../assets/media/optimized/hero-jsb-wellness-sm.mp4';
+import tpcVideoSmall from '../assets/media/optimized/hero-tpc-sm.mp4';
+import zionVideoSmall from '../assets/media/optimized/hero-zion-sm.mp4';
+import jsbWellnessPosterSmall from '../assets/media/optimized/hero-jsb-wellness-sm.webp';
+import tpcPosterSmall from '../assets/media/optimized/hero-tpc-sm.webp';
+import zionPosterSmall from '../assets/media/optimized/hero-zion-sm.webp';
+import { CREATIVES, SHOWCASE_POSTER_SMALL, SHOWCASE_VIDEO, SHOWCASE_VIDEO_SMALL } from './media';
 
 /**
  * Hero tilted gallery: real client work only.
  *
  * Images: { src, alt, position? }
- * Videos: { type: 'video', src, poster, startAt?, position?, alt }
+ * Videos: { type: 'video', src, srcSmall?, poster, posterSmall?, startAt?, position?, alt }
+ * (`srcSmall` / `posterSmall` are lighter versions used on phone-sized screens.)
  *
  * Tiles are square, so `position` (CSS object-position) picks which part of a
  * non-square image or video stays in frame; nothing is ever stretched. Videos
@@ -61,6 +69,8 @@ const VIDEOS = [
   {
     type: 'video',
     src: jsbWellnessVideo,
+    srcSmall: jsbWellnessVideoSmall,
+    posterSmall: jsbWellnessPosterSmall,
     poster: jsbWellnessPoster,
     startAt: 4.4,
     position: '30% 50%',
@@ -69,6 +79,8 @@ const VIDEOS = [
   {
     type: 'video',
     src: tpcVideo,
+    srcSmall: tpcVideoSmall,
+    posterSmall: tpcPosterSmall,
     poster: tpcPoster,
     startAt: 6.4,
     position: '50% 50%',
@@ -77,6 +89,8 @@ const VIDEOS = [
   {
     type: 'video',
     src: SHOWCASE_VIDEO,
+    srcSmall: SHOWCASE_VIDEO_SMALL,
+    posterSmall: SHOWCASE_POSTER_SMALL,
     poster: ugcPoster,
     startAt: 0,
     position: '50% 20%',
@@ -85,6 +99,8 @@ const VIDEOS = [
   {
     type: 'video',
     src: zionVideo,
+    srcSmall: zionVideoSmall,
+    posterSmall: zionPosterSmall,
     poster: zionPoster,
     startAt: 8.6,
     position: '50% 50%',

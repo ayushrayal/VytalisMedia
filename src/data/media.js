@@ -1,4 +1,8 @@
-import showcaseVideo from '../assets/media/showcase-video.mp4';
+// Optimized encode of showcase-video.mp4 (original kept in assets/media):
+// H.264 High, no audio track (always muted), index at the front for fast start.
+import showcaseVideo from '../assets/media/optimized/showcase-video.mp4';
+import showcaseVideoSmall from '../assets/media/optimized/showcase-video-sm.mp4';
+import showcasePosterSmall from '../assets/media/optimized/showcase-video-sm.webp';
 import showcasePoster from '../assets/media/posters/showcase-video.webp';
 import showcasePosterMid from '../assets/media/posters/showcase-video-mid.webp';
 
@@ -42,6 +46,9 @@ export const CREATIVES = Object.keys(creativeModules)
   });
 
 export const SHOWCASE_VIDEO = showcaseVideo;
+/** 360×640 version for phone-sized gallery tiles. */
+export const SHOWCASE_VIDEO_SMALL = showcaseVideoSmall;
+export const SHOWCASE_POSTER_SMALL = showcasePosterSmall;
 
 /**
  * The four positions, in order. `parallax` keeps the section's existing scroll

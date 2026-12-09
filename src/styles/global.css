@@ -500,19 +500,30 @@ input {
   user-select: none;
 }
 
-/* Video frames painted over the poster once the video is ready. */
+/* Video frames painted over the poster once the video is ready. Kept out of
+   rendering (no compositor layer) until it has a frame; the poster is that same
+   frame, so the switch is seamless. */
 .tgh-video {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  display: none;
 }
 
 .tgh-video[data-shown='true'] {
-  opacity: 1;
+  display: block;
+}
+
+/* Edge fade as two flat overlays (cheaper than masking the 3D stage). */
+.tgh-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--tgh-fade-color) 0, transparent var(--tgh-fade)) left / 50% 100% no-repeat,
+    linear-gradient(270deg, var(--tgh-fade-color) 0, transparent var(--tgh-fade)) right / 50% 100% no-repeat;
 }
 
 .tgh-tile[data-video='false'] .tgh-video {

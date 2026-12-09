@@ -22,10 +22,14 @@ const HEADLINE_LINES = [
 // Gallery geometry per viewport tier: tile size (% of gallery height), edge
 // curve (degrees), edge fade (%), slices per tile, seconds per tile and how
 // many videos may play at once.
+// Slices: enough facets for the curve to read as smooth at each size (each
+// slice is its own 3D layer, so fewer is much cheaper to composite).
+// maxPlaying: videos decoded at once; phones and tablets play only the one
+// nearest the centre.
 const GALLERY_TIERS = {
-  wide: { tileHeight: 56, curve: 60, fade: 9, slices: 16, speed: 3.4, maxPlaying: 3 },
-  medium: { tileHeight: 54, curve: 56, fade: 8, slices: 14, speed: 3.2, maxPlaying: 2 },
-  compact: { tileHeight: 60, curve: 50, fade: 6, slices: 12, speed: 3, maxPlaying: 2 },
+  wide: { tileHeight: 56, curve: 60, fade: 9, slices: 12, speed: 3.4, maxPlaying: 2, drawFps: 30 },
+  medium: { tileHeight: 54, curve: 56, fade: 8, slices: 10, speed: 3.2, maxPlaying: 1, drawFps: 30 },
+  compact: { tileHeight: 60, curve: 50, fade: 6, slices: 8, speed: 3, maxPlaying: 1, drawFps: 24 },
 };
 
 /**
@@ -100,6 +104,9 @@ export default function Hero({ isReady }) {
           slices={gallery.slices}
           speed={gallery.speed}
           maxPlaying={gallery.maxPlaying}
+          drawFps={gallery.drawFps}
+          preferSmall={tier !== 'wide'}
+          fadeColor="var(--k)"
         />
       </div>
 

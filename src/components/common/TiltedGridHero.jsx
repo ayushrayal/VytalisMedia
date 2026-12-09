@@ -11,12 +11,20 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
  * Each tile is cut into vertical slices, every slice turned to its own angle on
  * the cylinder, which is what makes a flat image read as curved.
  *
- * Videos: each video file is decoded once by a single off-screen <video>; every
- * frame its picture is copied, slice by slice, into small canvases inside the
- * tile, so it bends with the curve exactly like an image. Only videos on (or
- * about to enter) the visible arc are loaded and played — nearest the centre
- * first — everything else is paused. The poster frame shows until the first
- * video frame is ready and stays if the video fails.
+ * Videos: each video file is decoded once by a single off-screen <video>; each
+ * new video frame is copied, slice by slice, into small canvases inside the
+ * tile, so it bends with the curve exactly like an image. Only the videos
+ * nearest the centre of the visible arc play (one on phones / low-power
+ * devices); videos about to enter are buffered and everything else is paused.
+ * The poster frame shows until the first video frame is ready and stays if the
+ * video fails or autoplay is refused.
+ *
+ * Performance: playback decisions run a few times a second (not every frame),
+ * canvases are only redrawn when the video has a new frame, slice geometry is
+ * measured at that slower rate, and stills are prefetched one lap ahead rather
+ * than all at once. With `fadeColor`, the edge fade is two gradient overlays
+ * instead of a mask on the 3D stage (a mask forces the whole stage through an
+ * extra offscreen pass every frame).
  *
  * The container must have a definite height (cqh units are measured from it).
  */
@@ -25,8 +33,22 @@ const PERSPECTIVE = 1.6;
 const MAX_TILE_WIDTH_PCT = 55;
 // Start loading a video this many degrees before its tile enters the arc.
 const PREPARE_AHEAD_DEG = 30;
-// Redraw video canvases at most this often (ms) — 30 fps is plenty here.
-const DRAW_INTERVAL_MS = 33;
+// How often playback decisions (which video plays, which tiles draw) run.
+const DECIDE_INTERVAL_MS = 200;
+// Videos start fetching only after the page has loaded, the browser is idle
+// and this much longer has passed, so they never compete with first paint.
+const VIDEO_START_DELAY_MS = 1200;
+
+/** Phones, low-core / low-memory devices and data-saver get the light path. */
+function detectLowPower() {
+  if (typeof window === 'undefined') return false;
+  const nav = window.navigator || {};
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+  const fewCores = nav.hardwareConcurrency && nav.hardwareConcurrency <= 4;
+  const lowMemory = nav.deviceMemory && nav.deviceMemory <= 4;
+  const saveData = nav.connection?.saveData;
+  return Boolean(coarse || fewCores || lowMemory || saveData);
+}
 
 function arc(curve) {
   return (PERSPECTIVE - 1 + Math.cos(curve)) / (2 * PERSPECTIVE * Math.sin(curve));
@@ -54,10 +76,9 @@ function parsePosition(position = '50% 50%') {
 }
 
 const isVideo = (item) => item?.type === 'video';
-const stillOf = (item) => (isVideo(item) ? item.poster : item?.src);
 
 /** One shared, off-screen <video> per source file. */
-function createVideo(item) {
+function createVideo(item, src) {
   const video = document.createElement('video');
   video.muted = true;
   video.defaultMuted = true;
@@ -66,8 +87,8 @@ function createVideo(item) {
   video.setAttribute('muted', '');
   video.preload = 'metadata';
   video.loop = !item.startAt;
-  video.src = item.src;
-  const entry = { video, item, failed: false, ready: false, wantPlay: false, retryAt: 0 };
+  video.src = src;
+  const entry = { video, item, src, failed: false, ready: false, wantPlay: false, retryAt: 0, tiles: [], lastTime: -1 };
   video.addEventListener('loadedmetadata', () => {
     if (item.startAt && video.currentTime < item.startAt) video.currentTime = item.startAt;
   });
@@ -96,6 +117,10 @@ export default function TiltedGridHero({
   fade = 12,
   slices = 16,
   maxPlaying = 3,
+  drawFps = 30,
+  canvasDpr = 1.5,
+  preferSmall = false,
+  fadeColor,
   className = '',
   children,
 }) {
@@ -111,6 +136,13 @@ export default function TiltedGridHero({
   const columnsFor = useRef(null);
   // One shared off-screen <video> per source, kept across scroll in/out.
   const poolRef = useRef(new Map());
+  const prefetched = useRef(new Set());
+  const lowPower = useMemo(detectLowPower, []);
+  const still = (item) => (isVideo(item) ? (preferSmall && item.posterSmall) || item.poster : item?.src);
+  const [videosArmed, setVideosArmed] = useState(false);
+  const playLimit = lowPower ? 1 : maxPlaying;
+  const fpsLimit = lowPower ? Math.min(drawFps, 24) : drawFps;
+  const dprLimit = lowPower ? Math.min(canvasDpr, 1.25) : canvasDpr;
 
   useEffect(() => {
     const el = rootRef.current;
@@ -133,17 +165,6 @@ export default function TiltedGridHero({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  // Warm the cache with every still (images and video posters).
-  useEffect(() => {
-    images.forEach((item) => {
-      const src = stillOf(item);
-      if (!src) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-    });
-  }, [images]);
 
   const { columns, sweep, unit, limit } = geo ?? measure(1200, 560, tileHeight, aspectRatio, gap, curveRad);
 
@@ -170,16 +191,42 @@ export default function TiltedGridHero({
     columnItems.current = initial.slice();
   }
 
+  /** Item a column shows on a given lap. */
+  const itemFor = (lap, x) => images[(lap * columns + (columns - 1 - x)) % count];
+
+  /** Fetch a still before its tile needs it (only one lap ahead, not everything). */
+  const prefetch = (item) => {
+    const src = still(item);
+    if (!src || prefetched.current.has(src)) return;
+    prefetched.current.add(src);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  };
+
+  // After first paint, fetch the stills for the next lap only.
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 1200));
+    const cancel = window.cancelIdleCallback || window.clearTimeout;
+    initial.forEach((item) => prefetched.current.add(still(item)));
+    const handle = idle(() => {
+      for (let x = 0; x < columns; x += 1) prefetch(itemFor(1, x));
+    });
+    return () => cancel(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial, columns]);
+
   // When a column wraps round, give it the next item in the sequence.
   const onIteration = (x) => (event) => {
     const lap = Math.round(event.elapsedTime / duration);
-    const item = images[(lap * columns + (columns - 1 - x)) % count];
+    const item = itemFor(lap, x);
+    prefetch(itemFor(lap + 1, x));
     if (!item) return;
     columnItems.current[x] = item;
     const tile = event.currentTarget;
     tile.dataset.video = isVideo(item) ? 'true' : 'false';
     tile.querySelectorAll('img').forEach((img, i) => {
-      img.src = stillOf(item);
+      img.src = still(item);
       img.alt = i === 0 ? item.alt ?? '' : '';
       img.style.objectPosition = item.position ?? '50% 50%';
     });
@@ -188,33 +235,59 @@ export default function TiltedGridHero({
     });
   };
 
+  // Arm the video layer once loading has settled (posters show until then).
+  useEffect(() => {
+    let timer = 0;
+    let idleHandle = 0;
+    const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 1));
+    const cancelIdle = window.cancelIdleCallback || window.clearTimeout;
+    const arm = () => {
+      idleHandle = idle(
+        () => {
+          timer = window.setTimeout(() => setVideosArmed(true), VIDEO_START_DELAY_MS);
+        },
+        { timeout: 3000 }
+      );
+    };
+    if (document.readyState === 'complete') arm();
+    else window.addEventListener('load', arm, { once: true });
+    return () => {
+      window.removeEventListener('load', arm);
+      cancelIdle(idleHandle);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   // ---- Video layer -------------------------------------------------------
   useEffect(() => {
     const root = rootRef.current;
     const pool = poolRef.current; // src -> entry
     const pauseAll = () => pool.forEach((entry) => {
       entry.wantPlay = false;
+      entry.tiles = [];
       entry.video.pause();
     });
-    if (!root || !geo || reducedMotion || !visible || !images.some(isVideo)) {
+    if (!root || !geo || !videosArmed || reducedMotion || !visible || !images.some(isVideo)) {
       pauseAll();
       return undefined;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, dprLimit);
+    const minFrameMs = 1000 / fpsLimit - 2;
     let rafId = 0;
     let lastDraw = 0;
+    let hidden = document.hidden;
+    const srcOf = (item) => (preferSmall && item.srcSmall) || item.src;
 
     const getEntry = (item) => {
-      let entry = pool.get(item.src);
+      const src = srcOf(item);
+      let entry = pool.get(src);
       if (!entry) {
-        entry = createVideo(item);
-        pool.set(item.src, entry);
+        entry = createVideo(item, src);
+        pool.set(src, entry);
       }
       return entry;
     };
-
-    const tiles = () => [...root.querySelectorAll('.tgh-tile')];
 
     const angleOf = (tile) => {
       const anim = tile.getAnimations?.()[0];
@@ -222,25 +295,32 @@ export default function TiltedGridHero({
       return typeof progress === 'number' ? -sweep + 2 * sweep * progress : null;
     };
 
+    // Slice geometry, measured at decision rate rather than every frame.
+    const measureTile = (tile) => {
+      const canvases = [...tile.querySelectorAll('canvas')];
+      const first = canvases[0]?.parentElement;
+      if (!first) return null;
+      const tileH = first.offsetHeight;
+      return { canvases, tileH, widths: canvases.map((c) => c.parentElement.offsetWidth) };
+    };
+
     const drawTile = (tile, entry) => {
       const { video, item } = entry;
       const vw = video.videoWidth;
       const vh = video.videoHeight;
-      if (!vw || !vh || video.readyState < 2) return;
-      const canvases = tile.querySelectorAll('canvas');
-      const first = canvases[0]?.parentElement;
-      if (!first) return;
-      const tileH = first.offsetHeight;
+      const g = tile.geom;
+      if (!vw || !vh || video.readyState < 2 || !g || !g.tileH) return;
+      const { canvases, tileH, widths } = g;
       const tileW = tileH * aspectRatio;
       const scale = Math.max(tileW / vw, tileH / vh);
       const [px, py] = parsePosition(item.position);
       const offsetX = (tileW - vw * scale) * px;
       const offsetY = (tileH - vh * scale) * py;
       const step = tileW / canvases.length;
+      const h = Math.max(1, Math.ceil(tileH * dpr));
       canvases.forEach((canvas, s) => {
-        const cssW = canvas.parentElement.offsetWidth;
+        const cssW = widths[s];
         const w = Math.max(1, Math.ceil(cssW * dpr));
-        const h = Math.max(1, Math.ceil(tileH * dpr));
         if (canvas.width !== w || canvas.height !== h) {
           canvas.width = w;
           canvas.height = h;
@@ -252,40 +332,68 @@ export default function TiltedGridHero({
       });
     };
 
-    const tick = (now) => {
-      rafId = requestAnimationFrame(tick);
+    // Draw loop: runs only while something is playing, and only repaints a
+    // tile when its video has advanced to a new frame.
+    const draw = (now) => {
+      rafId = 0;
+      let active = false;
+      if (now - lastDraw >= minFrameMs) {
+        lastDraw = now;
+        pool.forEach((entry) => {
+          if (!entry.wantPlay || entry.failed || !entry.ready || !entry.tiles.length) return;
+          active = true;
+          const t = entry.video.currentTime;
+          if (t === entry.lastTime) return;
+          entry.lastTime = t;
+          entry.tiles.forEach((tile) => drawTile(tile, entry));
+        });
+      } else {
+        active = true;
+      }
+      if (active && !hidden) rafId = requestAnimationFrame(draw);
+    };
+    const ensureDrawing = () => {
+      if (!rafId && !hidden) rafId = requestAnimationFrame(draw);
+    };
 
-      // Which video tiles are on the arc (and how far from the centre)?
-      const want = new Map(); // src -> { entry, best |angle| }
-      const onArc = [];
-      tiles().forEach((tile, x) => {
+    const decide = () => {
+      if (hidden) return;
+      const now = performance.now();
+      const want = new Map(); // src -> { entry, dist, visibleOnArc }
+      const onArc = new Map(); // entry -> tiles
+      root.querySelectorAll('.tgh-tile').forEach((tile, x) => {
         const item = columnItems.current[x];
         if (!isVideo(item)) return;
         const angle = angleOf(tile);
         if (angle === null) return;
-        const entry = getEntry(item);
         const visibleOnArc = Math.abs(angle) <= limit;
         const approaching = angle < -limit && angle > -limit - PREPARE_AHEAD_DEG;
-        if (visibleOnArc || approaching) {
-          const prev = want.get(item.src);
-          const dist = visibleOnArc ? Math.abs(angle) : limit + (-limit - angle);
-          if (!prev || dist < prev.dist) want.set(item.src, { entry, dist, visibleOnArc });
+        if (!visibleOnArc && !approaching) return;
+        const entry = getEntry(item);
+        const dist = visibleOnArc ? Math.abs(angle) : limit + (-limit - angle);
+        const prev = want.get(entry.src);
+        if (!prev || dist < prev.dist) want.set(entry.src, { entry, dist, visibleOnArc });
+        if (visibleOnArc) {
+          tile.geom = measureTile(tile);
+          if (!onArc.has(entry)) onArc.set(entry, []);
+          onArc.get(entry).push(tile);
         }
-        if (visibleOnArc) onArc.push({ tile, entry });
       });
 
-      // Play the visible videos nearest the centre (up to maxPlaying); load
-      // the ones about to enter; pause everything else.
+      // Play the visible videos nearest the centre; buffer the ones about to
+      // enter; pause everything else.
       const ranked = [...want.values()].filter((w) => w.visibleOnArc).sort((a, b) => a.dist - b.dist);
-      const playing = new Set(ranked.slice(0, maxPlaying).map((w) => w.entry));
+      const playing = new Set(ranked.slice(0, playLimit).map((w) => w.entry));
       pool.forEach((entry) => {
-        const wanted = want.get(entry.item.src);
-        if (wanted && entry.video.preload !== 'auto') entry.video.preload = 'auto';
+        // Desktop buffers a video as it approaches; low-power devices fetch only
+        // its metadata until it actually plays (playback streams the rest).
+        if (want.has(entry.src) && !lowPower && entry.video.preload !== 'auto') entry.video.preload = 'auto';
         const shouldPlay = playing.has(entry) && !entry.failed;
         entry.wantPlay = shouldPlay;
+        entry.tiles = shouldPlay ? onArc.get(entry) || [] : [];
         if (shouldPlay && entry.video.paused && now >= entry.retryAt) {
-          // If the browser refuses autoplay (e.g. power-saving modes), keep the
-          // poster and try again later instead of on every frame.
+          // If autoplay is refused (power saving etc.), keep the poster and try
+          // again later rather than on every decision.
           entry.retryAt = now + 2500;
           entry.video
             .play()
@@ -293,24 +401,35 @@ export default function TiltedGridHero({
               entry.retryAt = 0;
             })
             .catch(() => {});
+        } else if (!shouldPlay && !entry.video.paused) {
+          entry.video.pause();
         }
-        else if (!shouldPlay && !entry.video.paused) entry.video.pause();
       });
-
-      if (now - lastDraw < DRAW_INTERVAL_MS) return;
-      lastDraw = now;
-      onArc.forEach(({ tile, entry }) => {
-        if (!entry.failed && entry.ready) drawTile(tile, entry);
-      });
+      if (playing.size) ensureDrawing();
     };
 
-    rafId = requestAnimationFrame(tick);
+    const onVisibility = () => {
+      hidden = document.hidden;
+      if (hidden) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        pool.forEach((entry) => entry.video.pause());
+      } else {
+        decide();
+      }
+    };
+
+    decide();
+    const timer = window.setInterval(decide, DECIDE_INTERVAL_MS);
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      window.clearInterval(timer);
       cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
       pauseAll();
     };
-  }, [geo, visible, reducedMotion, images, sweep, limit, aspectRatio, maxPlaying]);
+  }, [geo, visible, videosArmed, reducedMotion, images, sweep, limit, aspectRatio, playLimit, fpsLimit, dprLimit, preferSmall, lowPower]);
 
   // Release the video decoders when the gallery unmounts.
   useEffect(() => {
@@ -335,8 +454,7 @@ export default function TiltedGridHero({
           opacity: geo ? 1 : 0,
           perspective: `${+(radius * PERSPECTIVE).toFixed(3)}cqw`,
           perspectiveOrigin: `50% ${axis}%`,
-          maskImage: mask,
-          WebkitMaskImage: mask,
+          ...(fadeColor ? null : { maskImage: mask, WebkitMaskImage: mask }),
         }}
       >
         {initial.map((item, x) => (
@@ -369,7 +487,7 @@ export default function TiltedGridHero({
               >
                 {item ? (
                   <img
-                    src={stillOf(item)}
+                    src={still(item)}
                     alt={s === 0 ? item.alt ?? '' : ''}
                     draggable={false}
                     decoding="async"
@@ -388,6 +506,9 @@ export default function TiltedGridHero({
           </div>
         ))}
       </div>
+      {fadeColor ? (
+        <div className="tgh-fade" aria-hidden="true" style={{ '--tgh-fade': `${fade}%`, '--tgh-fade-color': fadeColor }} />
+      ) : null}
       {children}
     </div>
   );

@@ -48,11 +48,8 @@ export default function SelectedWork() {
 
     let rafId = 0;
 
-    const handleMouseMove = (event) => {
-      pointerPosRef.current.targetX = event.clientX;
-      pointerPosRef.current.targetY = event.clientY;
-    };
-
+    // The card eases after the pointer; the loop only runs while it is still
+    // catching up, instead of writing a style on every frame forever.
     const tick = () => {
       const p = pointerPosRef.current;
       p.x += (p.targetX - p.x) * 0.14;
@@ -63,7 +60,14 @@ export default function SelectedWork() {
           hoveredClient ? 1 : 0.72
         })`;
       }
-      rafId = requestAnimationFrame(tick);
+      const settled = Math.abs(p.targetX - p.x) < 0.3 && Math.abs(p.targetY - p.y) < 0.3;
+      rafId = settled ? 0 : requestAnimationFrame(tick);
+    };
+
+    const handleMouseMove = (event) => {
+      pointerPosRef.current.targetX = event.clientX;
+      pointerPosRef.current.targetY = event.clientY;
+      if (!rafId) rafId = requestAnimationFrame(tick);
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
