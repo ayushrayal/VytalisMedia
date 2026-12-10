@@ -1,10 +1,18 @@
-// Optimized encode of showcase-video.mp4 (original kept in assets/media):
-// H.264 High, no audio track (always muted), index at the front for fast start.
-import showcaseVideo from '../assets/media/optimized/showcase-video.mp4';
-import showcaseVideoSmall from '../assets/media/optimized/showcase-video-sm.mp4';
-import showcasePosterSmall from '../assets/media/optimized/showcase-video-sm.webp';
-import showcasePoster from '../assets/media/posters/showcase-video.webp';
-import showcasePosterMid from '../assets/media/posters/showcase-video-mid.webp';
+// UGC videos (VM/UGC Video/video_1–4.mp4, originals untouched): 9:16 H.264,
+// 540×960 for desktop and 360×640 for phones/tablets, no audio track (they
+// always play muted), each with its first frame as a poster.
+import ugc1 from '../assets/media/ugc/ugc-1.mp4';
+import ugc1Small from '../assets/media/ugc/ugc-1-360.mp4';
+import ugc1Poster from '../assets/media/ugc/ugc-1-poster.webp';
+import ugc2 from '../assets/media/ugc/ugc-2.mp4';
+import ugc2Small from '../assets/media/ugc/ugc-2-360.mp4';
+import ugc2Poster from '../assets/media/ugc/ugc-2-poster.webp';
+import ugc3 from '../assets/media/ugc/ugc-3.mp4';
+import ugc3Small from '../assets/media/ugc/ugc-3-360.mp4';
+import ugc3Poster from '../assets/media/ugc/ugc-3-poster.webp';
+import ugc4 from '../assets/media/ugc/ugc-4.mp4';
+import ugc4Small from '../assets/media/ugc/ugc-4-360.mp4';
+import ugc4Poster from '../assets/media/ugc/ugc-4-poster.webp';
 
 /**
  * Media showcase (Approach section): Video → Creatives → Video → Creatives.
@@ -45,29 +53,27 @@ export const CREATIVES = Object.keys(creativeModules)
     return { src: creativeModules[path], alt: CREATIVE_ALT[num] || 'Client ad creative' };
   });
 
-export const SHOWCASE_VIDEO = showcaseVideo;
-/** 360×640 version for phone-sized gallery tiles. */
-export const SHOWCASE_VIDEO_SMALL = showcaseVideoSmall;
-export const SHOWCASE_POSTER_SMALL = showcasePosterSmall;
+
+/** The four UGC videos, in order (Video 1–4). */
+export const UGC_VIDEOS = [
+  { src: ugc1, srcSmall: ugc1Small, poster: ugc1Poster },
+  { src: ugc2, srcSmall: ugc2Small, poster: ugc2Poster },
+  { src: ugc3, srcSmall: ugc3Small, poster: ugc3Poster },
+  { src: ugc4, srcSmall: ugc4Small, poster: ugc4Poster },
+];
 
 /**
  * The four positions, in order. `parallax` keeps the section's existing scroll
  * parallax; `offset` starts the second gallery half-way through the bank so the
- * two galleries never show the same creative; `phase` staggers their timing;
- * `startAt` starts the second video half-way through the same clip, and `poster`
- * is the frame each video shows before it plays.
+ * two galleries never show the same creative; `phase` staggers their timing.
+ * Video positions rotate through UGC_VIDEOS every 5 s in their `sequence`
+ * (indexes into UGC_VIDEOS): left forward 1→4, right reverse 4→1, switching
+ * together so the two frames never show the same video.
  */
 export const MEDIA_SLOTS = [
-  { id: 'video-1', type: 'video', label: 'Client video', parallax: 30, poster: showcasePoster },
+  { id: 'video-1', type: 'video', label: 'Client UGC videos', parallax: 30, sequence: [0, 1, 2, 3] },
   { id: 'creatives-1', type: 'creatives', label: 'Ad creatives', parallax: -20, offset: 0, phase: 0 },
-  {
-    id: 'video-2',
-    type: 'video',
-    label: 'Client video',
-    parallax: 40,
-    startAt: 0.5,
-    poster: showcasePosterMid,
-  },
+  { id: 'video-2', type: 'video', label: 'Client UGC videos', parallax: 40, sequence: [3, 2, 1, 0] },
   {
     id: 'creatives-2',
     type: 'creatives',

@@ -2092,6 +2092,27 @@ input {
   display: block;
 }
 
+/* UGC frames: two stacked layers; the incoming video fades in on top of the
+   outgoing one (which stays opaque underneath), so there is never a dip. */
+.ugc-stack {
+  position: absolute;
+  inset: 0;
+}
+
+.ugc-layer {
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.ugc-layer.is-on {
+  opacity: 1;
+}
+
+.ugc-layer.is-top {
+  z-index: 1;
+}
+
 .media-creative {
   opacity: 0;
   transition: opacity 0.7s ease;
