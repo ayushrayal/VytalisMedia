@@ -2,10 +2,6 @@
   .stack-card {
     gap: 20px;
   }
-
-  .footer-grid {
-    gap: 24px;
-  }
 }
 
 @media (max-width: 900px) {
@@ -205,14 +201,6 @@
     grid-template-columns: 9fr 16fr;
   }
 
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .footer-grid > :first-child {
-    grid-column: 1 / -1;
-  }
-
   .case-preview-float {
     display: none;
   }
@@ -263,15 +251,6 @@
 
   .studio-tile:nth-child(even) {
     margin-top: 24px;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px 20px;
-  }
-
-  .footer-grid > :first-child {
-    grid-column: 1 / -1;
   }
 
 
@@ -384,15 +363,6 @@
 @media (pointer: coarse) {
   .roi-range {
     height: 40px;
-  }
-
-  .footer-link {
-    margin-bottom: 0;
-    padding: 9px 0;
-  }
-
-  .footer-link::after {
-    bottom: 8px;
   }
 }
 

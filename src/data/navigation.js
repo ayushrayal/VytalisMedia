@@ -49,9 +49,10 @@ export const FOOTER_COLUMNS = {
     { label: 'FAQ', href: '#faq' },
     { label: 'Contact', href: '#book' },
   ],
+  // Shown as icons in the footer's Connect column.
   connect: [
-    { label: 'LinkedIn', href: SOCIAL_LINKS.linkedin, external: true },
-    { label: 'Instagram', href: SOCIAL_LINKS.instagram, external: true },
-    { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, external: false },
+    { label: 'Instagram', icon: 'instagram', href: SOCIAL_LINKS.instagram, external: true },
+    { label: 'LinkedIn', icon: 'linkedin', href: SOCIAL_LINKS.linkedin, external: true },
+    { label: `Email ${CONTACT_EMAIL}`, icon: 'email', href: `mailto:${CONTACT_EMAIL}`, external: false },
   ],
 };
