@@ -1,92 +1,77 @@
 /**
- * Client testimonials.
+ * Client success stories (client-supplied, in display order).
  *
  * Shape of each entry:
  *   {
  *     id: 'unique-key',
  *     name: 'Client name',
- *     role: 'Designation',
- *     company: 'Company name',
- *     quote: 'What they said, plain text without quote marks.',
- *     image: importedImage,      // optional: a client photo; initials are shown without one
- *     service: 'Meta Ads',       // optional service category
- *     approved: true,            // real, client-approved quote: shown everywhere
- *     sample: true,              // demo content: never shown in production builds
+ *     business: 'Business / industry',
+ *     achievement: 'The result, as supplied.',
+ *     highlight: 'part of the achievement',  // optional: emphasised on the card;
+ *                                            // must appear verbatim in `achievement`
+ *     image: importedImage,                  // optional: a verified client photo;
+ *                                            // initials are shown without one
  *   }
  *
- * To add a real testimonial: import the photo (if any) at the top of this file,
- * add an entry with `approved: true`, and delete the SAMPLE entries below.
+ * Copy is supplied by Vytalis Media: do not add quotes, metrics or claims that
+ * are not listed here. The same person can appear more than once for separate
+ * businesses (see Siddhant Aurora).
  */
-
-/**
- * Controls whether sample entries render alongside approved testimonials.
- * Enabled for both development and production builds until approved client
- * quotes are added to `APPROVED_TESTIMONIALS`.
- */
-export const SHOW_SAMPLE_TESTIMONIALS = true;
-
-// ---------------------------------------------------------------------------
-// SAMPLE CONTENT — fictional people and placeholder companies, for layout only.
-// Replace with approved client testimonials before launch.
-// ---------------------------------------------------------------------------
-const SAMPLE_TESTIMONIALS = [
+export const CLIENT_RESULTS = [
   {
-    id: 'sample-meta-ads',
-    name: 'Aarav M.',
-    role: 'Founder',
-    company: 'D2C skincare brand',
-    service: 'Meta Ads',
-    quote:
-      'Our ROAS had been stuck for months. They rebuilt the account structure, cut half our ad sets and started testing new hooks every week. Two months in, we were spending more and the numbers still held.',
+    id: 'abhishek-jain',
+    name: 'Abhishek Jain',
+    business: 'D2C Orthopaedic Brand',
+    achievement: 'Scaled to ₹50L per month.',
+    highlight: '₹50L per month',
   },
   {
-    id: 'sample-shopify-cro',
-    name: 'Nisha P.',
-    role: 'Head of Growth',
-    company: 'Home décor store',
-    service: 'Shopify & CRO',
-    quote:
-      'They didn’t just redesign the product page, they showed us exactly where people were dropping off. The checkout is simpler now and our conversion rate finally moved.',
+    id: 'jagjot-singh',
+    name: 'Jagjot Singh',
+    business: 'D2C Massager Brand',
+    achievement: 'Scaled to ₹50L per month.',
+    highlight: '₹50L per month',
   },
   {
-    id: 'sample-ugc',
-    name: 'Kabir S.',
-    role: 'Brand Manager',
-    company: 'Wellness brand',
-    service: 'Creative & UGC',
-    quote:
-      'The UGC they shot in-house felt like it came from real customers, not an agency. Every batch came with a reason behind each hook, which made reviews so much easier.',
+    id: 'dhawal-chopra',
+    name: 'Dhawal Chopra',
+    business: 'D2C Massager Brand',
+    achievement: 'Scaled to ₹1 Cr in less than 7 months.',
+    highlight: '₹1 Cr in less than 7 months',
   },
   {
-    id: 'sample-website',
-    name: 'Meera J.',
-    role: 'Co-founder',
-    company: 'Architecture studio',
-    service: 'Website',
-    quote:
-      'We needed a site that loads fast and that our team can update without calling anyone. They delivered on time and walked us through every page before launch.',
+    id: 'devika-bajaj',
+    name: 'Devika Bajaj',
+    business: 'D2C Moringa Brand',
+    achievement: 'Helped achieve profitability in the supplement space.',
+    highlight: 'profitability',
   },
   {
-    id: 'sample-leads',
-    name: 'Rohan T.',
-    role: 'Sales Director',
-    company: 'B2B software company',
-    service: 'Lead generation',
-    quote:
-      'Lead volume was never the problem, lead quality was. They tightened the targeting and the form, and now our sales team actually wants to call the leads.',
+    id: 'siddhant-aurora-dating',
+    name: 'Siddhant Aurora',
+    business: 'International Dating App',
+    achievement: 'Got profitable in the toughest international dating industry in less than 6 months.',
+    highlight: 'less than 6 months',
   },
   {
-    id: 'sample-collaboration',
-    name: 'Ishita K.',
-    role: 'Marketing Lead',
-    company: 'Apparel label',
-    service: 'Full partnership',
-    quote:
-      'Weekly calls, straight answers and no fluff in the reports. It feels like an in-house team that just happens to sit somewhere else.',
+    id: 'siddhant-aurora-stylist',
+    name: 'Siddhant Aurora',
+    business: 'Personal Stylist — Digital Product',
+    achievement: 'Launched a new venture with proven product-market fit in less than 30 days.',
+    highlight: 'less than 30 days',
   },
-].map((item) => ({ ...item, sample: true }));
-
-// Real, client-approved testimonials go here (with `approved: true`).
-const APPROVED_TESTIMONIALS = [];
-
-export const TESTIMONIALS = [...APPROVED_TESTIMONIALS, ...SAMPLE_TESTIMONIALS];
+  {
+    id: 'aniket-semwal',
+    name: 'Aniket Semwal',
+    business: 'Coworking Owner',
+    achievement: 'Helped achieve operational scalability through an on-demand customizable CRM.',
+    highlight: 'operational scalability',
+  },
+  {
+    id: 'smirit-kochhar',
+    name: 'Smirit Kochhar',
+    business: 'D2C Supplement Brand + Health Consultant',
+    achievement: 'Scaled to ₹18L/month profitably from Google.',
+    highlight: '₹18L/month',
+  },
+];

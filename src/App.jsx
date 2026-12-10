@@ -41,7 +41,7 @@ export default function App() {
         <Manifesto />
         <Services />
         <ROICalculator />
-        <SelectedWork />
+        {/* <SelectedWork /> */}
         <Process />
         <Booking />
         <Testimonials />

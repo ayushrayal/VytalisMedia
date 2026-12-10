@@ -73,8 +73,9 @@ function Reply({ faq, active, typing, panelId, triggerId }) {
  *
  * Questions read like the visitor's messages. Selecting one outlines it and
  * Vytalis Media "replies": typing dots, then the answer bubble beside the VM
- * avatar. One answer is always open; the previous reply folds away as the next
- * arrives. Content comes from `FAQS` in src/data/faqs.js.
+ * avatar. The first answer starts open; the previous reply folds away as the
+ * next arrives, and clicking an open question closes it. Content comes from
+ * `FAQS` in src/data/faqs.js.
  */
 export default function FAQ() {
   const reducedMotion = useReducedMotion();
@@ -85,8 +86,13 @@ export default function FAQ() {
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   const select = (id) => {
-    if (id === activeId) return;
     window.clearTimeout(timerRef.current);
+    // Clicking the open question folds it away.
+    if (id === activeId) {
+      setActiveId(null);
+      setTyping(false);
+      return;
+    }
     setActiveId(id);
     if (reducedMotion) {
       setTyping(false);

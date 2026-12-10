@@ -5,6 +5,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
  * Staggered testimonial cards, adapted from "Stagger Testimonials" by
  * Vaibhav Kumar Singh (21st.dev/@vaib215) to plain CSS + React state.
  *
+ * Cards hold either a quote (`quote`, `role`, `company`) or a client result
+ * (`achievement`, `business`, optional `highlight` emphasised inside it).
+ *
  * Cards sit side by side around a lifted centre card; neighbours tilt in
  * alternating directions. Clicking a card, the arrow buttons, ←/→ keys or a
  * horizontal swipe rotate the deck; the card that wraps round re-enters at the
@@ -58,7 +61,20 @@ function Avatar({ name, image }) {
   );
 }
 
-function TestimonialCard({ item, position, layout, onSelect }) {
+/** The achievement with its `highlight` phrase marked, if present. */
+function Achievement({ text, highlight }) {
+  const at = highlight ? text.indexOf(highlight) : -1;
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark>{highlight}</mark>
+      {text.slice(at + highlight.length)}
+    </>
+  );
+}
+
+function TestimonialCard({ item, position, layout, onSelect, index, total }) {
   const isCenter = position === 0;
   const odd = position % 2 !== 0;
   const x = layout.width * layout.spread * position;
@@ -81,15 +97,35 @@ function TestimonialCard({ item, position, layout, onSelect }) {
       <span className="stagger-corner-line" aria-hidden="true" />
       <div className="stagger-card-head">
         <Avatar name={item.name} image={item.image} />
-        {item.service ? <span className="stagger-service">{item.service}</span> : null}
+        {item.achievement ? (
+          <span className="stagger-index">
+            {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+          </span>
+        ) : item.service ? (
+          <span className="stagger-service">{item.service}</span>
+        ) : null}
       </div>
-      <blockquote className="stagger-quote">
-        <p>“{item.quote}”</p>
-      </blockquote>
-      <figcaption className="stagger-by">
-        — {item.name}
-        {attribution ? `, ${attribution}` : ''}
-      </figcaption>
+      {item.achievement ? (
+        <>
+          <p className="stagger-result">
+            <Achievement text={item.achievement} highlight={item.highlight} />
+          </p>
+          <figcaption className="stagger-client">
+            <strong>{item.name}</strong>
+            <span>{item.business}</span>
+          </figcaption>
+        </>
+      ) : (
+        <>
+          <blockquote className="stagger-quote">
+            <p>“{item.quote}”</p>
+          </blockquote>
+          <figcaption className="stagger-by">
+            — {item.name}
+            {attribution ? `, ${attribution}` : ''}
+          </figcaption>
+        </>
+      )}
     </figure>
   );
 }
@@ -97,11 +133,11 @@ function TestimonialCard({ item, position, layout, onSelect }) {
 /** Rotate the list so the first entry starts in the centre. */
 function arrange(items) {
   const center = Math.floor(items.length / 2);
-  const list = items.map((item) => ({ ...item, key: item.id }));
+  const list = items.map((item, index) => ({ ...item, key: item.id, index }));
   return [...list.slice(list.length - center), ...list.slice(0, list.length - center)];
 }
 
-export default function StaggerTestimonials({ items, label = 'Client testimonials' }) {
+export default function StaggerTestimonials({ items, label = 'Client testimonials', noun = 'testimonial' }) {
   const layout = useLayout();
   const counter = useRef(0);
   const [list, setList] = useState(() => arrange(items));
@@ -178,22 +214,26 @@ export default function StaggerTestimonials({ items, label = 'Client testimonial
           position={index - centerIndex}
           layout={layout}
           onSelect={move}
+          index={item.index}
+          total={items.length}
         />
       ))}
 
       <div className="stagger-nav">
-        <button type="button" className="stagger-btn" onClick={() => move(-1)} aria-label="Previous testimonial">
+        <button type="button" className="stagger-btn" onClick={() => move(-1)} aria-label={`Previous ${noun}`}>
           <ChevronLeft aria-hidden="true" />
         </button>
-        <button type="button" className="stagger-btn" onClick={() => move(1)} aria-label="Next testimonial">
+        <button type="button" className="stagger-btn" onClick={() => move(1)} aria-label={`Next ${noun}`}>
           <ChevronRight aria-hidden="true" />
         </button>
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {current.quote} — {current.name}
-        {current.role ? `, ${current.role}` : ''}
-        {current.company ? `, ${current.company}` : ''}
+        {current.achievement
+          ? `${current.name}, ${current.business}: ${current.achievement}`
+          : `${current.quote} — ${current.name}${current.role ? `, ${current.role}` : ''}${
+              current.company ? `, ${current.company}` : ''
+            }`}
       </p>
     </div>
   );
