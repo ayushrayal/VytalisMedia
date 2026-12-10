@@ -375,26 +375,56 @@ input {
   pointer-events: auto;
 }
 
-.mobile-menu a {
+/* Direct children only: the nav items (the social icons below are styled separately). */
+.mobile-menu > a {
   font: 800 clamp(34px, min(11vw, 8.5vh), 84px) var(--font-display);
   letter-spacing: -0.04em;
   text-decoration: none;
   line-height: 1.06;
 }
 
-.mobile-menu a:hover,
-.mobile-menu a.active {
+.mobile-menu > a:hover,
+.mobile-menu > a.active {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
 }
 
-.mobile-menu-meta {
-  margin-top: 28px;
-  padding-top: 20px;
+.mobile-menu-socials {
+  display: flex;
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 20px 0 0;
   border-top: 1px solid rgba(5, 5, 4, 0.2);
-  font-size: 14px;
-  color: var(--ch);
+  list-style: none;
+}
+
+.mobile-menu-socials a {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--k);
+  border-radius: 50%;
+  color: var(--k);
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-cinematic);
+}
+
+.mobile-menu-socials svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+
+.mobile-menu-socials a:hover,
+.mobile-menu-socials a:focus-visible,
+.mobile-menu-socials a:active {
+  background: var(--k);
+  color: var(--y);
+}
+
+.mobile-menu-socials a:active {
+  transform: scale(0.92);
 }
 
 /* Hero Section — "From Vision to Execution." + 3D media carousel */
@@ -715,18 +745,29 @@ input {
   color: var(--y);
 }
 
-/* Capability tags: single-row, seamless right-to-left marquee (full bleed). */
+/* Capability tickets: single-row, seamless right-to-left marquee (full bleed).
+   Each ticket is a fixed-size stub: rounded corners, concave notches top and
+   bottom at a perforated tear line, title on the body, serial on the stub. */
 .service-marquee {
-  --chip-gap: 10px;
-  margin: 40px calc(-1 * var(--pad)) 0;
-  padding-block: 6px;
+  --ticket-w: 420px;
+  --ticket-h: 104px;
+  --ticket-stub: 88px;
+  --ticket-r: 14px; /* notch radius */
+  --ticket-corner: 14px;
+  --ticket-edge: 1.5px; /* outline thickness */
+  --ticket-gap: 14px;
+  --ticket-title: 23px;
+  --ticket-speed: 100s; /* one copy per cycle ≈ 45px/s */
+  /* Room above/below for the hover lift and glow (overflow clips them). */
+  margin: 6px calc(-1 * var(--pad)) -16px;
+  padding-block: 34px;
   overflow: hidden;
 }
 
 .service-marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 60s linear infinite;
+  animation: marqueeScroll var(--ticket-speed) linear infinite;
   will-change: transform;
 }
 
@@ -736,31 +777,178 @@ input {
   }
 }
 
-/* Each copy carries a trailing gap so copy-to-copy spacing equals chip spacing. */
-.service-chips {
+/* Touch: pressing the strip pauses it (see useTicketTouch). */
+.service-marquee.is-held .service-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Each copy carries a trailing gap so copy-to-copy spacing equals ticket spacing. */
+.service-tickets {
   display: flex;
   flex: none;
-  gap: var(--chip-gap);
-  padding: 0 var(--chip-gap) 0 0;
+  gap: var(--ticket-gap);
+  padding: 0 var(--ticket-gap) 0 0;
   margin: 0;
   list-style: none;
 }
 
-.service-chips li {
+/* The item carries the glow and lift; the ticket inside carries the shape
+   (a mask would clip a shadow, so the glow is a drop-shadow on the parent). */
+.ticket-item {
   flex: none;
-  white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 99px;
-  padding: 10px 18px;
-  font-size: 15px;
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  transition: transform 0.45s var(--ease-cinematic), filter 0.45s ease;
 }
 
-.service-chips li:hover {
-  background: var(--y);
-  color: var(--k);
-  border-color: var(--y);
-  transform: translateY(-3px);
+.ticket {
+  --edge-color: rgba(234, 234, 220, 0.1);
+  --nx: calc(100% - var(--ticket-stub));
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr var(--ticket-stub);
+  align-items: center;
+  width: var(--ticket-w);
+  height: var(--ticket-h);
+  border-radius: var(--ticket-corner);
+  background: var(--edge-color);
+  transition: background 0.35s ease;
+  overflow: hidden;
+  -webkit-mask:
+    radial-gradient(circle at var(--nx) 0, transparent var(--ticket-r), #000 calc(var(--ticket-r) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--nx) 100%, transparent var(--ticket-r), #000 calc(var(--ticket-r) + 0.5px)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at var(--nx) 0, transparent var(--ticket-r), #000 calc(var(--ticket-r) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--nx) 100%, transparent var(--ticket-r), #000 calc(var(--ticket-r) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+
+/* Fill, inset by the outline width with matching notches, so the outline
+   follows the whole silhouette (corners and notches included). */
+.ticket::before {
+  --ix: calc(100% - var(--ticket-stub) + var(--ticket-edge));
+  --ir: calc(var(--ticket-r) + var(--ticket-edge));
+  content: '';
+  position: absolute;
+  inset: var(--ticket-edge);
+  z-index: -1;
+  border-radius: calc(var(--ticket-corner) - var(--ticket-edge));
+  background: var(--ch);
+  -webkit-mask:
+    radial-gradient(circle at var(--ix) calc(-1 * var(--ticket-edge)), transparent var(--ir), #000 calc(var(--ir) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--ix) calc(100% + var(--ticket-edge)), transparent var(--ir), #000 calc(var(--ir) + 0.5px)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at var(--ix) calc(-1 * var(--ticket-edge)), transparent var(--ir), #000 calc(var(--ir) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--ix) calc(100% + var(--ticket-edge)), transparent var(--ir), #000 calc(var(--ir) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+
+/* Light sweep, played once on hover. */
+.ticket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(242, 234, 26, 0.14) 50%, transparent 62%);
+  transform: translateX(-110%);
+}
+
+.ticket-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 22px 0 26px;
+}
+
+.ticket-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--ticket-title);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--iv);
+  transition: color 0.3s ease;
+}
+
+.ticket-label {
+  font-size: 13px;
+  color: var(--ink-muted-dark);
+}
+
+/* Stub: perforated tear line between the notches, serial number. */
+.ticket-stub {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: calc(var(--ticket-title) * 1.3);
+  line-height: 1;
+  color: var(--y);
+}
+
+.ticket-stub::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(var(--ticket-r) + 6px);
+  bottom: calc(var(--ticket-r) + 6px);
+  border-left: 1.5px dashed rgba(234, 234, 220, 0.24);
+  transition: border-color 0.3s ease;
+}
+
+.ticket-no {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted-dark);
+  align-self: flex-start;
+  margin-top: calc(var(--ticket-h) / 2 - 0.9em);
+}
+
+/* Hover (desktop) and touch (`is-touched`): yellow outline and glow, a slight
+   lift, the title lights up and a light sweep crosses the ticket once. */
+@media (hover: hover) {
+  .ticket-item:hover {
+    transform: translateY(-4px) scale(1.025);
+    filter: drop-shadow(0 0 18px rgba(242, 234, 26, 0.26)) drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+  }
+
+  .ticket-item:hover .ticket {
+    --edge-color: var(--y);
+  }
+
+  .ticket-item:hover .ticket-title {
+    color: var(--y);
+  }
+
+  .ticket-item:hover .ticket-stub::before {
+    border-color: rgba(242, 234, 26, 0.55);
+  }
+
+  .ticket-item:hover .ticket::after {
+    transform: translateX(110%);
+    transition: transform 0.9s var(--ease-cinematic);
+  }
+}
+
+.ticket-item.is-touched {
+  transform: scale(1.02);
+}
+
+.ticket-item.is-touched .ticket {
+  --edge-color: var(--y);
+}
+
+.ticket-item.is-touched .ticket-title {
+  color: var(--y);
+}
+
+.ticket-item.is-touched .ticket-stub::before {
+  border-color: rgba(242, 234, 26, 0.55);
 }
 
 /* Results calculator (ROI console) */
@@ -1829,6 +2017,37 @@ input {
 
 .is-reached .ill-growth .ill-trend-head {
   opacity: 1;
+}
+
+/* Yellow flood behind the media showcase (grown from the path's end, see
+   useFlood in Process.jsx). Sits under every other child of the section. */
+.approach-section {
+  isolation: isolate;
+}
+
+.approach-flood {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.approach-flood svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.flood-fill {
+  fill: var(--y);
+}
+
+/* The path now runs into the flood, so its end marker is not needed. */
+.approach-section .journey-dot.is-end {
+  display: none;
 }
 
 /* Media showcase (Approach): Video → Creatives → Video → Creatives.

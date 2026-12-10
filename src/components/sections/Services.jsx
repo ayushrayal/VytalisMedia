@@ -1,17 +1,68 @@
-import { SERVICE_CHIPS, SERVICES } from '../../data/services';
+import { useEffect, useRef } from 'react';
+import { SERVICE_TICKETS, SERVICES } from '../../data/services';
 import SectionHeading from '../common/SectionHeading';
 
-// Copies of the tag list rendered in the marquee track. The track animates by
-// -50% (half the copies), so each half must be at least one viewport wide for
-// a seamless loop on very wide screens. Only the first copy is exposed to
-// assistive tech; the rest are aria-hidden duplicates.
-const CHIP_COPIES = 4;
+// Copies of the ticket list in the marquee track. The track animates by -50%
+// (one copy), and one copy of ten tickets is far wider than any screen, so two
+// copies loop seamlessly. Only the first copy is exposed to assistive tech.
+const TICKET_COPIES = 2;
+// After a touch, how long the touched ticket stays lit / the strip stays paused.
+const TOUCH_HOLD_MS = 1100;
 
 /**
- * Sticky stacked service cards ("Six capabilities. One Growth Engine.") + supporting
- * capability chips.
+ * Touch support for the ticket strip: pressing pauses the marquee and lights
+ * the touched ticket (the touch equivalent of the desktop hover state).
+ * Class changes are applied directly so the strip never re-renders.
+ */
+function useTicketTouch() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const strip = ref.current;
+    if (!strip) return undefined;
+    let releaseTimer = 0;
+    let lit = null;
+
+    const onDown = (event) => {
+      if (event.pointerType === 'mouse') return;
+      window.clearTimeout(releaseTimer);
+      strip.classList.add('is-held');
+      const ticket = event.target.closest('.ticket-item');
+      if (lit && lit !== ticket) lit.classList.remove('is-touched');
+      lit = ticket;
+      lit?.classList.add('is-touched');
+    };
+    const onUp = (event) => {
+      if (event.pointerType === 'mouse') return;
+      window.clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(() => {
+        strip.classList.remove('is-held');
+        lit?.classList.remove('is-touched');
+        lit = null;
+      }, TOUCH_HOLD_MS);
+    };
+
+    strip.addEventListener('pointerdown', onDown, { passive: true });
+    strip.addEventListener('pointerup', onUp, { passive: true });
+    strip.addEventListener('pointercancel', onUp, { passive: true });
+    return () => {
+      window.clearTimeout(releaseTimer);
+      strip.removeEventListener('pointerdown', onDown);
+      strip.removeEventListener('pointerup', onUp);
+      strip.removeEventListener('pointercancel', onUp);
+    };
+  }, []);
+
+  return ref;
+}
+
+/**
+ * Sticky stacked service cards ("Six capabilities. One Growth Engine.") + a
+ * ticket-stub marquee of studio capabilities.
  */
 export default function Services() {
+  const stripRef = useTicketTouch();
+
   return (
     <section className="section pad services-section" id="fix">
       <SectionHeading
@@ -40,17 +91,28 @@ export default function Services() {
         ))}
       </div>
 
-      <div className="service-marquee rv" data-lenis-prevent-horizontal>
+      <div ref={stripRef} className="service-marquee rv" data-lenis-prevent-horizontal>
         <div className="service-marquee-track">
-          {Array.from({ length: CHIP_COPIES }, (_, copy) => (
+          {Array.from({ length: TICKET_COPIES }, (_, copy) => (
             <ul
               key={copy}
-              className="service-chips"
-              aria-label={copy === 0 ? 'Additional studio capabilities' : undefined}
+              className="service-tickets"
+              aria-label={copy === 0 ? 'Studio capabilities' : undefined}
               aria-hidden={copy === 0 ? undefined : 'true'}
             >
-              {SERVICE_CHIPS.map((chip) => (
-                <li key={chip}>{chip}</li>
+              {SERVICE_TICKETS.map((ticket, idx) => (
+                <li key={ticket.title} className="ticket-item">
+                  <div className="ticket">
+                    <div className="ticket-main">
+                      <span className="ticket-title">{ticket.title}</span>
+                      {ticket.label ? <span className="ticket-label">{ticket.label}</span> : null}
+                    </div>
+                    <span className="ticket-stub" aria-hidden="true">
+                      <span className="ticket-no">No.</span>
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                </li>
               ))}
             </ul>
           ))}

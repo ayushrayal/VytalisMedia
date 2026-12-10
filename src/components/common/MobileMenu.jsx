@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
+import { Instagram, Linkedin, Mail } from 'lucide-react';
 import { MOBILE_NAV_LINKS } from '../../data/navigation';
-import { CONTACT_EMAIL } from '../../config/contact';
+import { CONTACT_EMAIL, SOCIAL_LINKS } from '../../config/contact';
 
 /**
  * Full-screen circular clip-path mobile navigation drawer.
@@ -43,9 +44,40 @@ export default function MobileMenu({ isOpen, onClose, activeSection }) {
           {link.label}
         </a>
       ))}
-      <div className="mobile-menu-meta">
-        {CONTACT_EMAIL} · Performance Marketing &amp; Creative Studio
-      </div>
+      <ul className="mobile-menu-socials" aria-label="Vytalis Media elsewhere">
+        <li>
+          <a
+            href={SOCIAL_LINKS.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram (opens in a new tab)"
+            tabIndex={isOpen ? 0 : -1}
+          >
+            <Instagram aria-hidden="true" />
+          </a>
+        </li>
+        <li>
+          <a
+            href={SOCIAL_LINKS.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn (opens in a new tab)"
+            tabIndex={isOpen ? 0 : -1}
+          >
+            <Linkedin aria-hidden="true" />
+          </a>
+        </li>
+        <li>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            aria-label={`Email ${CONTACT_EMAIL}`}
+            title={CONTACT_EMAIL}
+            tabIndex={isOpen ? 0 : -1}
+          >
+            <Mail aria-hidden="true" />
+          </a>
+        </li>
+      </ul>
     </nav>
   );
 }

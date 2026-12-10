@@ -303,8 +303,17 @@
   }
 
   .service-marquee {
-    --chip-gap: 8px;
-    margin-top: 32px;
+    --ticket-w: 296px;
+    --ticket-h: 84px;
+    --ticket-stub: 66px;
+    --ticket-r: 11px;
+    --ticket-corner: 12px;
+    --ticket-gap: 10px;
+    --ticket-title: 18px;
+    --ticket-speed: 68s; /* one copy per cycle ≈ 45px/s */
+    margin-top: 16px;
+    margin-bottom: 0;
+    padding-block: 14px;
   }
 
   .case-detail {
@@ -327,14 +336,6 @@
     font-size: 12px;
   }
 
-  .service-marquee-track {
-    animation-duration: 48s;
-  }
-
-  .service-chips li {
-    padding: 9px 15px;
-    font-size: 14px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -370,7 +371,7 @@
     display: none;
   }
 
-  .service-chips[aria-hidden='true'] {
+  .service-tickets[aria-hidden='true'] {
     display: none;
   }
 

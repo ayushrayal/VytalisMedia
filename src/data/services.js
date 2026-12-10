@@ -63,14 +63,19 @@ export const SERVICES = [
   },
 ];
 
-export const SERVICE_CHIPS = [
-  'Performance Marketing',
-  'Growth Consultant',
-  'SaaS Development',
-  'Creative Strategy',
-  'CRO',
-  'Web Development',
-  'Graphic Design',
-  'Video Editing',
-  'UGC Production',
+/**
+ * Capability tickets in the Services marquee. `label` is an optional supporting
+ * line under the title; leave it out unless there is real copy for it.
+ */
+export const SERVICE_TICKETS = [
+  { title: 'Growth Consulting' },
+  { title: 'Landing Pages' },
+  { title: 'Graphic Design' },
+  { title: 'Video Editing' },
+  { title: 'UGC Production' },
+  { title: 'Performance Marketing' },
+  { title: 'SaaS Development' },
+  { title: 'Creative Strategy' },
+  { title: 'CRO' },
+  { title: 'Web Development' },
 ];
