@@ -5,6 +5,7 @@ import Navbar from './components/common/Navbar';
 import Preloader from './components/common/Preloader';
 import ScrollProgress from './components/common/ScrollProgress';
 import StickyCTA from './components/common/StickyCTA';
+import { SHOW_PORTFOLIO, SHOW_STICKY_CTA } from './config/features';
 import Booking from './components/sections/Booking';
 import FAQ from './components/sections/FAQ';
 import FinalCTA from './components/sections/FinalCTA';
@@ -41,7 +42,7 @@ export default function App() {
         <Manifesto />
         <Services />
         <ROICalculator />
-        {/* <SelectedWork /> */}
+        {SHOW_PORTFOLIO ? <SelectedWork /> : null}
         <Process />
         <Booking />
         <Testimonials />
@@ -50,7 +51,7 @@ export default function App() {
       </main>
 
       <Footer />
-      <StickyCTA />
+      {SHOW_STICKY_CTA ? <StickyCTA /> : null}
     </div>
   );
 }
