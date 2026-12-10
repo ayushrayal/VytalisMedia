@@ -4,8 +4,8 @@
  * social link, form endpoint or scheduler reads from here.
  */
 
-/** Where enquiries go. Temporary address: swap for the official one later. */
-export const CONTACT_EMAIL = 'ayushrayal19@gmail.com';
+/** Official company email: shown on the site and where form enquiries go. */
+export const CONTACT_EMAIL = 'office@vytalismedia.com';
 
 export const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/vytalismedia/',
@@ -16,9 +16,15 @@ export const SOCIAL_LINKS = {
  * Contact form → email, via FormSubmit (https://formsubmit.co), no backend.
  *
  * First use: FormSubmit emails CONTACT_EMAIL an activation link the first
- * time the form is submitted. Click it once; submissions are delivered after
- * that. FormSubmit then also shows a random alias for the address — put it in
- * `alias` to keep the real email out of the page source.
+ * time the form is submitted to that address. Click it once; submissions are
+ * delivered after that (until then the form reports that it isn't active —
+ * never a false success). FormSubmit then also shows a random alias for the
+ * address — put it in `alias` to keep the real email out of the page source.
+ *
+ * FormSubmit sends the email before it replies, so a submission normally takes
+ * a few seconds. `timeoutMs` caps the wait so the form can never sit on
+ * "Sending…" indefinitely; `slowNoticeMs` is when it tells the visitor it is
+ * still working.
  */
 export const FORM_CONFIG = {
   alias: '',
@@ -26,6 +32,9 @@ export const FORM_CONFIG = {
     return `https://formsubmit.co/ajax/${encodeURIComponent(this.alias || CONTACT_EMAIL)}`;
   },
   subject: 'New strategy call enquiry — Vytalis Media website',
+  origin: 'https://formsubmit.co',
+  timeoutMs: 20000,
+  slowNoticeMs: 5000,
 };
 
 /**

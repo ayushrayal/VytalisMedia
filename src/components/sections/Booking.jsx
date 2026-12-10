@@ -16,6 +16,18 @@ const MIN_FILL_MS = 2500;
 
 const EMPTY = { name: '', email: '', whatsapp: '', website: '', goal: '', details: '' };
 
+/** Open the connection to the form service early (DNS + TLS), once. */
+let preconnected = false;
+function preconnectFormService() {
+  if (preconnected || typeof document === 'undefined') return;
+  preconnected = true;
+  const link = document.createElement('link');
+  link.rel = 'preconnect';
+  link.href = FORM_CONFIG.origin;
+  link.crossOrigin = 'anonymous';
+  document.head.appendChild(link);
+}
+
 function validate(values) {
   const errors = {};
   if (!values.name.trim()) errors.name = 'Please enter your name.';
@@ -94,8 +106,11 @@ export default function Booking() {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error | scheduling | booked
-  const [serverMessage, setServerMessage] = useState('');
+  const [errorKind, setErrorKind] = useState(''); // activation | timeout | offline | generic
+  const [slow, setSlow] = useState(false);
   const honeypotRef = useRef(null);
+  const inFlightRef = useRef(false); // blocks double taps before React re-renders
+  const abortRef = useRef(null);
   const startedRef = useRef(Date.now());
   const calendlyRef = useRef(null);
   const cardRef = useRef(null);
@@ -121,9 +136,12 @@ export default function Booking() {
     return true;
   };
 
+  // Abort a pending request if the section unmounts.
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   const sendDetails = async (event) => {
     event?.preventDefault();
-    if (status === 'sending' || !checkForm()) return;
+    if (inFlightRef.current || !checkForm()) return;
 
     // Spam traps: hidden field filled, or submitted impossibly fast.
     if (honeypotRef.current?.value || Date.now() - startedRef.current < MIN_FILL_MS) {
@@ -131,11 +149,24 @@ export default function Booking() {
       return;
     }
 
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setErrorKind('offline');
+      setStatus('error');
+      return;
+    }
+
+    inFlightRef.current = true;
     setStatus('sending');
-    setServerMessage('');
+    setErrorKind('');
+    setSlow(false);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const slowTimer = window.setTimeout(() => setSlow(true), FORM_CONFIG.slowNoticeMs);
+    const timeoutTimer = window.setTimeout(() => controller.abort(), FORM_CONFIG.timeoutMs);
     try {
       const response = await fetch(FORM_CONFIG.endpoint, {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           Name: values.name.trim(),
@@ -152,14 +183,22 @@ export default function Booking() {
         }),
       });
       const data = await response.json().catch(() => ({}));
+      // Success only when FormSubmit confirms it accepted and sent the email.
       if (response.ok && (data.success === true || data.success === 'true')) {
         setStatus('sent');
       } else {
-        setServerMessage(data.message || '');
+        setErrorKind(/activat/i.test(data.message || '') ? 'activation' : 'generic');
         setStatus('error');
       }
-    } catch {
+    } catch (err) {
+      setErrorKind(err?.name === 'AbortError' ? 'timeout' : navigator.onLine === false ? 'offline' : 'generic');
       setStatus('error');
+    } finally {
+      window.clearTimeout(slowTimer);
+      window.clearTimeout(timeoutTimer);
+      if (abortRef.current === controller) abortRef.current = null;
+      inFlightRef.current = false;
+      setSlow(false);
     }
   };
 
@@ -221,6 +260,7 @@ export default function Booking() {
     setErrors({});
     setTouched(false);
     startedRef.current = Date.now();
+    setErrorKind('');
     setStatus('idle');
   };
 
@@ -259,7 +299,13 @@ export default function Booking() {
 
         <div className="contact-card" ref={cardRef} tabIndex={-1} aria-live="polite">
           {showForm ? (
-            <form className="contact-form" onSubmit={HAS_CALENDLY ? (e) => { e.preventDefault(); startScheduling(); } : sendDetails} noValidate>
+            <form
+              className="contact-form"
+              onSubmit={HAS_CALENDLY ? (e) => { e.preventDefault(); startScheduling(); } : sendDetails}
+              onFocus={preconnectFormService}
+              onPointerDown={preconnectFormService}
+              noValidate
+            >
               <h3 className="contact-card-title">
                 {HAS_CALENDLY ? 'Tell us about you, then pick a time' : 'Leave your details and we’ll get back to you'}
               </h3>
@@ -348,10 +394,20 @@ export default function Booking() {
 
               {status === 'error' ? (
                 <p className="contact-alert" role="alert">
-                  {serverMessage && /activat/i.test(serverMessage)
-                    ? 'The form isn’t active yet. Please email us directly at '
-                    : 'We couldn’t send that. Check your connection and try again, or email us at '}
+                  {
+                    {
+                      activation: 'The form isn’t active yet. Please email us directly at ',
+                      timeout: 'That took too long, so we stopped waiting. Your details may not have arrived. Please try again, or email us at ',
+                      offline: 'You seem to be offline. Reconnect and try again, or email us at ',
+                    }[errorKind] || 'We couldn’t send that. Please try again, or email us at '
+                  }
                   <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+                </p>
+              ) : null}
+
+              {status === 'sending' && slow ? (
+                <p className="contact-note" role="status">
+                  Still sending… this can take a few seconds.
                 </p>
               ) : null}
 

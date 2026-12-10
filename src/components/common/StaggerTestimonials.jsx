@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
@@ -16,11 +16,14 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Card geometry per breakpoint. `spread` = horizontal distance between card
 // centres as a fraction of card width; `lift` raises the active card.
+// Sized for the full approved quotes (up to ~100 words) without cropping.
 const LAYOUTS = {
-  desktop: { width: 365, height: 365, spread: 1 / 1.5, lift: 65, tilt: 2.5, stage: 600 },
-  tablet: { width: 320, height: 340, spread: 1 / 1.45, lift: 50, tilt: 2, stage: 560 },
-  // Phones: one card in focus, neighbours only peek in from the edges.
-  mobile: { width: 290, height: 370, spread: 1 / 1.08, lift: 30, tilt: 1.5, stage: 520 },
+  desktop: { width: 420, height: 600, spread: 1 / 1.5, lift: 65, tilt: 2.5, stage: 800 },
+  tablet: { width: 380, height: 580, spread: 1 / 1.45, lift: 50, tilt: 2, stage: 780 },
+  // Phones: one card in focus, neighbours only peek in from the edges. Cards
+  // use the screen width and fit their own text (no empty space under short
+  // quotes); the stage is sized to the tallest card.
+  mobile: { width: 300, height: 'auto', spread: 1 / 1.08, lift: 30, tilt: 1.5, stage: 'auto' },
 };
 
 const SWIPE_PX = 50;
@@ -30,7 +33,7 @@ function useLayout() {
     if (typeof window === 'undefined') return LAYOUTS.desktop;
     if (window.matchMedia('(min-width: 1024px)').matches) return LAYOUTS.desktop;
     if (window.matchMedia('(min-width: 640px)').matches) return LAYOUTS.tablet;
-    return LAYOUTS.mobile;
+    return { ...LAYOUTS.mobile, width: Math.min(340, window.innerWidth - 48) };
   };
   const [layout, setLayout] = useState(pick);
   useEffect(() => {
@@ -88,7 +91,10 @@ function TestimonialCard({ item, position, layout, onSelect, index, total }) {
       style={{
         width: layout.width,
         height: layout.height,
-        transform: `translate(-50%, -50%) translateX(${x}px) translateY(${y}px) rotate(${rotate}deg)`,
+        // Fixed-height cards are centred in the stage; content-height cards
+        // (phones) hang from the top so short quotes don't float mid-stage.
+        ...(layout.height === 'auto' ? { top: layout.lift + 20 } : null),
+        transform: `translate(-50%, ${layout.height === 'auto' ? '0' : '-50%'}) translateX(${x}px) translateY(${y}px) rotate(${rotate}deg)`,
         zIndex: isCenter ? 10 : 5 - Math.min(Math.abs(position), 4),
       }}
       aria-hidden={isCenter ? undefined : 'true'}
@@ -139,6 +145,8 @@ function arrange(items) {
 
 export default function StaggerTestimonials({ items, label = 'Client testimonials', noun = 'testimonial' }) {
   const layout = useLayout();
+  const stageRef = useRef(null);
+  const [fitStage, setFitStage] = useState(0);
   const counter = useRef(0);
   const [list, setList] = useState(() => arrange(items));
   const swipe = useRef(null);
@@ -146,6 +154,23 @@ export default function StaggerTestimonials({ items, label = 'Client testimonial
   useEffect(() => {
     setList(arrange(items));
   }, [items]);
+
+  // Auto-height layouts (phones): the stage follows the card in focus, so the
+  // arrows sit just below it whatever the quote's length (height animates).
+  useLayoutEffect(() => {
+    if (layout.stage !== 'auto') return undefined;
+    const stage = stageRef.current;
+    if (!stage) return undefined;
+    const measure = () => {
+      const card = stage.querySelector('.stagger-card.is-center');
+      const h = card ? card.offsetHeight : 0;
+      // card top (20px once lifted) + card + gap + arrows (56px) + bottom gap
+      setFitStage(h ? Math.ceil(20 + h + 32 + 56 + 16) : 0);
+    };
+    measure();
+    document.fonts?.ready.then(measure).catch(() => {});
+    return undefined;
+  }, [layout, items, list]);
 
   const centerIndex = Math.floor(list.length / 2);
 
@@ -187,7 +212,8 @@ export default function StaggerTestimonials({ items, label = 'Client testimonial
   return (
     <div
       className="stagger"
-      style={{ height: layout.stage }}
+      ref={stageRef}
+      style={{ height: layout.stage === 'auto' ? fitStage || undefined : layout.stage }}
       role="region"
       aria-roledescription="carousel"
       aria-label={label}

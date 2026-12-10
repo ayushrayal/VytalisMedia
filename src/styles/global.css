@@ -2564,7 +2564,9 @@ input {
   position: relative;
   width: 100%;
   overflow: hidden;
+  overflow: clip; /* like hidden, but focus/scroll-into-view can't shift the deck */
   touch-action: pan-y;
+  transition: height 0.45s cubic-bezier(0.65, 0, 0.35, 1);
   outline: none;
 }
 
@@ -2675,7 +2677,7 @@ input {
 }
 
 .stagger-quote p {
-  font: 500 clamp(16px, 1.3vw, 19px) / 1.42 var(--font-body);
+  font: 500 clamp(15px, 1.1vw, 16.5px) / 1.5 var(--font-body);
   text-wrap: pretty;
 }
 
