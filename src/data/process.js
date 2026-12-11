@@ -1,9 +1,9 @@
 export const PROCESS_STEPS = [
   {
     num: '01',
-    title: 'Audit',
+    title: 'Ideate',
     description:
-      'Funnel, creative, tracking and numbers. Where the money leaks.',
+      'Finding ideas with the potential to become your next big winner.',
   },
   {
     num: '02',
@@ -21,7 +21,7 @@ export const PROCESS_STEPS = [
     num: '04',
     title: 'Test',
     description:
-      'Weekly creative and page experiments. Cut losers, back winners.',
+      'Continuously test creatives, campaigns, and landing pages to discover what drives performance.',
   },
   {
     num: '05',

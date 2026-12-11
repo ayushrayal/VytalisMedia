@@ -327,7 +327,7 @@ export default function Process() {
 
       <div className="eyebrow rv">Approach</div>
       <h2 className="section-title journey-title rv">
-        Audit to scale,
+        Ideate to scale,
         <br />
         <em>five moves.</em>
       </h2>

@@ -7,7 +7,7 @@ import { useId } from 'react';
  * reduced-motion rules show the finished state with no animation).
  */
 
-/** 01 Audit: a bulb that switches on, with a soft glow and short rays. */
+/** 01 Ideate: a bulb that switches on, with a soft glow and short rays. */
 function Bulb() {
   const glow = `ill-glow-${useId().replace(/:/g, '')}`;
   return (

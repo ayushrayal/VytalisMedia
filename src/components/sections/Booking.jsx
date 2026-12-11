@@ -16,17 +16,18 @@ const MIN_FILL_MS = 2500;
 
 const EMPTY = { name: '', email: '', whatsapp: '', website: '', goal: '', details: '' };
 
-/** Open the connection to the form service early (DNS + TLS), once. */
-let preconnected = false;
-function preconnectFormService() {
-  if (preconnected || typeof document === 'undefined') return;
-  preconnected = true;
-  const link = document.createElement('link');
-  link.rel = 'preconnect';
-  link.href = FORM_CONFIG.origin;
-  link.crossOrigin = 'anonymous';
-  document.head.appendChild(link);
+/** Wake the form endpoint once the visitor starts on the form, so sending is instant. */
+let warmed = false;
+function warmFormService() {
+  if (warmed || typeof fetch === 'undefined') return;
+  warmed = true;
+  fetch(FORM_CONFIG.endpoint, { method: 'GET', cache: 'no-store' }).catch(() => {});
 }
+
+const newSubmissionId = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 
 function validate(values) {
   const errors = {};
@@ -96,8 +97,8 @@ function Field({ id, label, optional, error, children, wide }) {
 
 /**
  * Contact & strategy-call section: "Ready? Let's talk." with direct contact
- * links on the left, and on the right a form whose details are emailed via
- * FormSubmit — or, when a Calendly event is configured, carried straight into
+ * links on the left, and on the right a form whose details go to our own
+ * endpoint (api/contact.js), which saves them and emails the office — or, when a Calendly event is configured, carried straight into
  * Calendly so the visitor can book a real, available slot. All contact details
  * and integration settings live in src/config/contact.js.
  */
@@ -106,11 +107,13 @@ export default function Booking() {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error | scheduling | booked
-  const [errorKind, setErrorKind] = useState(''); // activation | timeout | offline | generic
+  const [errorKind, setErrorKind] = useState(''); // timeout | offline | busy | generic
   const [slow, setSlow] = useState(false);
   const honeypotRef = useRef(null);
   const inFlightRef = useRef(false); // blocks double taps before React re-renders
   const abortRef = useRef(null);
+  // Same id for resends of the same details, so a retry can't create a duplicate.
+  const submissionRef = useRef({ key: '', id: '' });
   const startedRef = useRef(Date.now());
   const calendlyRef = useRef(null);
   const cardRef = useRef(null);
@@ -163,31 +166,35 @@ export default function Booking() {
     abortRef.current = controller;
     const slowTimer = window.setTimeout(() => setSlow(true), FORM_CONFIG.slowNoticeMs);
     const timeoutTimer = window.setTimeout(() => controller.abort(), FORM_CONFIG.timeoutMs);
+    const payload = {
+      name: values.name.trim(),
+      email: values.email.trim(),
+      whatsapp: values.whatsapp.trim(),
+      website: values.website.trim(),
+      goal: values.goal,
+      details: values.details.trim(),
+    };
+    const key = JSON.stringify(payload);
+    if (submissionRef.current.key !== key) submissionRef.current = { key, id: newSubmissionId() };
     try {
       const response = await fetch(FORM_CONFIG.endpoint, {
         method: 'POST',
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          Name: values.name.trim(),
-          Email: values.email.trim(),
-          WhatsApp: values.whatsapp.trim(),
-          Website: values.website.trim() || 'Not provided',
-          'Main goal': values.goal,
-          'Project details': values.details.trim() || 'Not provided',
-          _subject: `${FORM_CONFIG.subject}: ${values.name.trim()}`,
-          _replyto: values.email.trim(),
-          _template: 'table',
-          _captcha: 'false',
-          _honey: '',
-        }),
+        body: JSON.stringify({ ...payload, id: submissionRef.current.id, _honey: '' }),
       });
       const data = await response.json().catch(() => ({}));
-      // Success only when FormSubmit confirms it accepted and sent the email.
-      if (response.ok && (data.success === true || data.success === 'true')) {
+      // Success only once the server confirms the enquiry was saved or emailed.
+      if (response.ok && data.ok === true) {
         setStatus('sent');
+      } else if (response.status === 422 && data.fields) {
+        setTouched(true);
+        setErrors(data.fields);
+        setStatus('idle');
+        const first = Object.keys(data.fields)[0];
+        if (first) document.getElementById(`contact-${first}`)?.focus();
       } else {
-        setErrorKind(/activat/i.test(data.message || '') ? 'activation' : 'generic');
+        setErrorKind(response.status === 429 ? 'busy' : 'generic');
         setStatus('error');
       }
     } catch (err) {
@@ -302,8 +309,8 @@ export default function Booking() {
             <form
               className="contact-form"
               onSubmit={HAS_CALENDLY ? (e) => { e.preventDefault(); startScheduling(); } : sendDetails}
-              onFocus={preconnectFormService}
-              onPointerDown={preconnectFormService}
+              onFocus={warmFormService}
+              onPointerDown={warmFormService}
               noValidate
             >
               <h3 className="contact-card-title">
@@ -396,7 +403,7 @@ export default function Booking() {
                 <p className="contact-alert" role="alert">
                   {
                     {
-                      activation: 'The form isn’t active yet. Please email us directly at ',
+                      busy: 'Too many attempts from this connection. Please wait a little and try again, or email us at ',
                       timeout: 'That took too long, so we stopped waiting. Your details may not have arrived. Please try again, or email us at ',
                       offline: 'You seem to be offline. Reconnect and try again, or email us at ',
                     }[errorKind] || 'We couldn’t send that. Please try again, or email us at '
